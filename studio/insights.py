@@ -190,6 +190,10 @@ def prefer_trending(rng=None):
 def writer_notes():
     L = learning()
     notes = []
+    recent = [e.get("types") for e in dedupe.history()[-5:] if e.get("types")]
+    if recent:                         # never the same template twice in a row (Meta: no mass-produced look)
+        notes.append("Use a scene order DIFFERENT from these recent videos: "
+                     + " | ".join(" > ".join(t) for t in recent))
     if L.get("top_hooks"):
         notes.append("Hooks that worked best on this page (learn the STYLE, never copy): "
                      + " || ".join(L["top_hooks"]))

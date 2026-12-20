@@ -59,6 +59,17 @@ class Look:
         self.P = PALETTES[self.palette_name]
         self.motif = weighted_choice(r, "motif", MOTIFS)
         self.transition = weighted_choice(r, "transition", TRANSITIONS)
+        try:                                     # no repeat of a recent look (palette + motif) on this page
+            from ..dedupe import history
+            recent = {"/".join((e.get("look") or "").split("/")[:2]) for e in history()[-4:]}
+            for _ in range(12):
+                if f"{self.palette_name}/{self.motif}" not in recent:
+                    break
+                self.palette_name = weighted_choice(r, "palette", SERIES_PALETTES.get(series, list(PALETTES)))
+                self.motif = weighted_choice(r, "motif", MOTIFS)
+            self.P = PALETTES[self.palette_name]
+        except Exception:
+            pass
         self.angle = r.uniform(-0.35, 0.35)
         self.glow_phase = r.uniform(0, 6.28)
         self.particles = [(r.uniform(0, W), r.uniform(0, H), r.uniform(1.5, 4.5), r.uniform(12, 45), r.uniform(0, 6.28))
