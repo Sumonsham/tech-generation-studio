@@ -55,8 +55,12 @@ def groq_models(key):
 
 
 def _groq(prompt, key, model, temperature):
+    # Groq's free tier allows ~8000 tokens per minute per model: keep the prompt small (article text is cut)
+    if len(prompt) > 14000:
+        i = prompt.find("ARTICLE:")
+        prompt = prompt[: max(i, 0) + 9000] if i > 0 else prompt[:14000]
     msgs = [{"role": "system", "content": "Reply with one valid JSON object only."},
-            {"role": "user", "content": prompt[:24000]}]
+            {"role": "user", "content": prompt}]
     body = {"model": model, "temperature": temperature, "messages": msgs, "response_format": {"type": "json_object"}}
     r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                       headers={"Authorization": f"Bearer {key}"}, json=body, timeout=180)
@@ -82,7 +86,7 @@ def ask_json(prompt, temperature=0.8):
     for fn, key, model in tries:
         if key in dead:
             continue
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 return _extract_json(fn(prompt, key, model, temperature))
             except Exception as e:
@@ -94,7 +98,11 @@ def ask_json(prompt, temperature=0.8):
                     dead.add(key)                         # this key will not work with any model: skip it
                     break
                 if "429" in msg or "503" in msg:
-                    time.sleep(25 if "groq" in msg else 8)
+                    m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", msg)
+                    wait = (int(m.group(1) or 0) * 60 + float(m.group(2)) + 2) if m else (30 if "groq" in msg else 8)
+                    if wait > 90:
+                        break                              # daily limit: next model
+                    time.sleep(wait)
                     continue
                 break
     raise LLMError(f"all LLMs failed: {last}")
