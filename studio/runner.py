@@ -9,7 +9,7 @@ import sys
 import traceback
 
 
-from . import insights, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
+from . import community, insights, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
 from .motion.assets import icon_names, raqm_ok
 from .motion.poster import make_poster
 from .motion.thumbnail import make_cover
@@ -109,6 +109,8 @@ def produce_one(series_key, mode, is_mock):
                 fb_id = publish_facebook.upload_reel(video, desc, "DRAFT" if mode == "draft" else "PUBLISHED",
                                                      thumb=work / "cover.jpg")
             if mode == "auto" and not is_mock:
+                if fb_id:
+                    community.first_comment(fb_id, article)
                 x = cfg().get("extras", {})
                 if x.get("story", True):
                     try:
@@ -127,7 +129,8 @@ def produce_one(series_key, mode, is_mock):
                             "url": article["url"], "series": series_key, "title": scr["title"],
                             "hook": scr["hook"]["narration"], "duration": report["duration"], "look": look,
                             "mode": mode, "facebook_id": fb_id, "story_id": story_id, "photo_id": photo_id,
-                            "trending": bool(article.get("trending"))})
+                            "trending": bool(article.get("trending")),
+                            "facts": [scr["hook"]["narration"]] + [s["narration"] for s in scr["scenes"]]})
             summary(f"### ✅ {scr['title']}\n- topic: [{article['title']}]({article['url']})\n- series: {series_key}"
                     f" · {report['duration']}s · look {look} · trending: {bool(article.get('trending'))}\n"
                     f"- mode: **{mode}** · reel `{fb_id}` · story `{story_id}` · photo `{photo_id}`\n\n```\n{desc}\n```")
@@ -220,9 +223,11 @@ def main(argv=None):
     r.add_argument("--slot", choices=["morning", "evening"])
     sub.add_parser("check")
     sub.add_parser("insights", help="read Facebook Insights and update what the bot has learned")
+    sub.add_parser("community", help="reply to / like / hide new comments")
     a = p.parse_args(argv)
     try:
-        {"run": cmd_run, "check": cmd_check, "insights": lambda _a: insights.run()}[a.cmd](a)
+        {"run": cmd_run, "check": cmd_check, "insights": lambda _a: insights.run(),
+         "community": lambda _a: community.run()}[a.cmd](a)
     except SystemExit:
         raise
     except Exception:
