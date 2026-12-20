@@ -61,7 +61,10 @@ def _groq(prompt, key, model, temperature):
         prompt = prompt[: max(i, 0) + 9000] if i > 0 else prompt[:14000]
     msgs = [{"role": "system", "content": "Reply with one valid JSON object only."},
             {"role": "user", "content": prompt}]
-    body = {"model": model, "temperature": temperature, "messages": msgs, "response_format": {"type": "json_object"}}
+    body = {"model": model, "temperature": temperature, "messages": msgs, "response_format": {"type": "json_object"},
+            "max_completion_tokens": 3500}
+    if "gpt-oss" in model:
+        body["reasoning_effort"] = "low"          # fewer hidden tokens -> fits the free per-minute limit
     r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                       headers={"Authorization": f"Bearer {key}"}, json=body, timeout=180)
     if r.status_code == 400 and "validate JSON" in r.text:          # strict JSON mode failed: ask without it
@@ -70,7 +73,10 @@ def _groq(prompt, key, model, temperature):
                           headers={"Authorization": f"Bearer {key}"}, json=body, timeout=180)
     if r.status_code != 200:
         raise LLMError(f"groq {model} {r.status_code}: {r.text[:300]}")
-    return r.json()["choices"][0]["message"]["content"]
+    out = r.json()["choices"][0]["message"].get("content") or ""
+    if not out.strip():
+        raise LLMError(f"groq {model}: empty answer")
+    return out
 
 
 def ask_json(prompt, temperature=0.8):
