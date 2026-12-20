@@ -30,6 +30,7 @@ HARD RULES
    Every scene must carry "source_quotes": 1-3 phrases COPIED EXACTLY (character for character, in English)
    from the article, 6-40 words each, that prove everything said in that scene. Never shorten a quote with
    "..." and never change a word. Every number or year you write must appear in that scene's quotes.
+   Never use superlatives ("सबसे", "दुनिया का/में", "पहला", "इकलौता") unless a quote says exactly that.
 2. Language: simple, warm, spoken Hindi in Devanagari (like a friendly teacher). Common tech words may be
    written in Devanagari (ट्रांजिस्टर, इंटरनेट). Write ALL numbers and years as digits (1947, 2300, 16).
 3. The hook must create real curiosity about something TRUE in the article. No clickbait, no "शॉकिंग",

@@ -121,7 +121,8 @@ def _gemini_tts(text, out_wav):
     import requests
     v = cfg()["voice"]
     last = None
-    for key in _gemini_keys():
+    from .llm import DEAD_KEYS
+    for key in [k for k in _gemini_keys() if k not in DEAD_KEYS]:
         for model in v.get("gemini_models", ["gemini-2.5-flash-preview-tts"]):
             for attempt in range(4):
                 body = {"contents": [{"parts": [{"text": GEMINI_STYLE + text}]}],
@@ -143,11 +144,16 @@ def _gemini_tts(text, out_wav):
                     Path(raw).unlink()
                     return out_wav
                 last = f"{model} {r.status_code}: {r.text[:200]}"
+                if r.status_code == 403:
+                    DEAD_KEYS.add(key)
+                    break
                 if r.status_code in (429, 500, 503):      # busy / per-minute limit: wait, then try again
                     time.sleep(30 * (attempt + 1))
                     continue
                 break
             log(f"  Gemini TTS {last}")
+            if key in DEAD_KEYS:
+                break
     raise RuntimeError(f"Gemini TTS failed: {last}")
 
 

@@ -79,6 +79,9 @@ def _groq(prompt, key, model, temperature):
     return out
 
 
+DEAD_KEYS = set()          # keys found broken in this run (wrong project / no permission / no free tier)
+
+
 def ask_json(prompt, temperature=0.8):
     c = cfg()["script"]
     gkeys = [k for k in (env("GEMINI_API_KEY"), env("GEMINI_API_KEY_2"), env("GEMINI_API_KEY_3")) if k]
@@ -88,7 +91,7 @@ def ask_json(prompt, temperature=0.8):
     if not tries:
         raise LLMError("no GEMINI_API_KEY / GROQ_API_KEY set")
     last = None
-    dead = set()
+    dead = DEAD_KEYS
     for fn, key, model in tries:
         if key in dead:
             continue
@@ -102,8 +105,11 @@ def ask_json(prompt, temperature=0.8):
                 rs = re.search(r'"reason": "([A-Z_]+)"', msg)
                 short = short[:200] + (f" [reason {rs.group(1)}]" if rs else "")
                 log(f"  LLM {model} failed: {short}")
-                if "free tier is not available" in msg or "API key not valid" in msg or "API_KEY_INVALID" in msg:
-                    dead.add(key)                         # this key will not work with any model: skip it
+                if any(x in msg for x in ("free tier is not available", "API key not valid", "API_KEY_INVALID",
+                                          "PERMISSION_DENIED", "Permission denied", "SERVICE_DISABLED",
+                                          "API_KEY_SERVICE_BLOCKED", "has been suspended")):
+                    dead.add(key)                         # this key cannot work at all: never try it again this run
+                    log(f"  -> key ...{key[-4:]} is not usable, switching to the next key")
                     break
                 if "429" in msg or "503" in msg:
                     m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", msg)

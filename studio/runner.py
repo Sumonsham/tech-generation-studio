@@ -153,6 +153,12 @@ def produce_one(series_key, mode, is_mock):
                         photo_id = publish_facebook.upload_photo(img, publish_facebook.photo_caption(scr, article), when)
                     except Exception as e:
                         log(f"  photo post failed (the reel is fine): {e}")
+            if fb_id and mode == "auto":
+                link = f"https://www.facebook.com/reel/{fb_id}"
+                kit = (f"{scr['title']}\n\n{(scr.get('seo') or {}).get('first_line') or scr.get('description', '')}\n\n"
+                       f"▶️ पूरा वीडियो देखें: {link}")
+                (work / "group_share.txt").write_text(kit, encoding="utf-8")
+                summary(f"#### 👥 Groups (Facebook allows this only by hand)\nReel: {link}\n```\n{kit}\n```")
             if not is_mock:
                 dedupe.add({"date": now_ist().isoformat(timespec="minutes"), "topic": article["title"],
                             "url": article["url"], "series": series_key, "title": scr["title"],

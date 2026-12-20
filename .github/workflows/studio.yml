@@ -53,8 +53,8 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
-          # manual run: the mode typed in the box; scheduled run: the PUBLISH_MODE repository variable (default draft)
-          PUBLISH_MODE: ${{ github.event.inputs.mode || vars.PUBLISH_MODE || 'draft' }}
+          # manual run: the mode typed in the box; scheduled run: PUBLISH_MODE variable if set, else LIVE (auto)
+          PUBLISH_MODE: ${{ github.event.inputs.mode || vars.PUBLISH_MODE || 'auto' }}
           SERIES: ${{ github.event.inputs.series }}
         run: python -m studio run
 
@@ -79,5 +79,6 @@ jobs:
             out/**/report.json
             out/**/image_post.jpg
             out/**/image_caption.txt
+            out/**/group_share.txt
           retention-days: 5
           if-no-files-found: ignore
