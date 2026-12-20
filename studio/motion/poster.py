@@ -3,13 +3,13 @@ import cairocffi as cairo
 from PIL import Image
 
 from .assets import icon_surf, paint, rgbf, text_surf
-from .scenes import _card, _icon_badge
+from .scenes import _card
 from .style import Look, rounded_rect
 
 PW, PH = 1080, 1350
 
 
-def make_poster(ip, ep, article_title, out_jpg, seed=1):
+def make_poster(ip, ep, article_title, out_jpg, seed=1, badge=None):
     look = Look(seed, ep.get("series", "tech"))
     P = look.P
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, PW, PH)
@@ -29,8 +29,17 @@ def make_poster(ip, ep, article_title, out_jpg, seed=1):
     sl = text_surf(ep.get("series_label", ""), "bold", 34, P["hi"], max_w=420, max_lines=1, shadow=False)
     paint(ctx, sl, PW - 60 - sl.w / 2 + 24, 80)
     # icon + headline in 3 languages
-    _icon_badge(ctx, look, ip.get("icon", "light-bulb"), PW / 2, 185, 120, 1.2, 1.0)
-    y = 262
+    # hero illustration: light burst + big sticker icon (+ a number badge) - a designed graphic, not text on a photo
+    from .thumbnail import _badge, _burst, sticker
+    ctx.save()
+    ctx.rectangle(0, 0, PW, 330)
+    ctx.clip()
+    _burst(ctx, look, PW / 2, 195, 0.3)
+    ctx.restore()
+    paint(ctx, sticker(ip.get("icon", "light-bulb"), 180), PW / 2, 190, rot=-0.06)
+    if badge:
+        _badge(ctx, look, str(badge), PW - 175, 235, r=88)
+    y = 330
     hl = text_surf(ip["headline"], "black", 64, "#FFFFFF", max_w=960, max_lines=2)
     paint(ctx, hl, PW / 2, y + hl.h / 2 - 20)
     y += hl.h - 40

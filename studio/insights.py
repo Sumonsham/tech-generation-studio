@@ -187,9 +187,17 @@ def prefer_trending(rng=None):
     return True
 
 
+LAST_STYLE = [None]
+
+
 def writer_notes():
     L = learning()
     notes = []
+    from .script import HOOK_STYLES
+    used = [e.get("hook_style") for e in dedupe.history()[-3:]]
+    style = random.choice([h for h in HOOK_STYLES if h not in used] or HOOK_STYLES)
+    LAST_STYLE[0] = style
+    notes.append(f"Hook style for THIS video: {style} (true to the article).")
     recent = [e.get("types") for e in dedupe.history()[-5:] if e.get("types")]
     if recent:                         # never the same template twice in a row (Meta: no mass-produced look)
         notes.append("Use a scene order DIFFERENT from these recent videos: "

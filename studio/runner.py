@@ -9,7 +9,7 @@ import sys
 import traceback
 
 
-from . import community, insights, policy, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
+from . import community, insights, policy, safety, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
 from .motion.assets import icon_names, raqm_ok
 from .tts import VoiceError
 from .motion.poster import make_poster
@@ -59,27 +59,111 @@ def summary(md):
             f.write(md + "\n")
 
 
-def make_video(article, scr, series_key, work, is_mock):
+def voice_and_time(scr, series_key, work, is_mock, seed):
+    """Voice + timing. -> (ep, parts) or raises GateFail('length: ...')."""
     c = cfg()
-    meta = {"seed": random.randint(1, 10 ** 9), "series": series_key, "page_name": c["page_name"],
+    meta = {"seed": seed, "series": series_key, "page_name": c["page_name"],
             "series_label": c["series"][series_key]["label"], "title": scr["title"]}
     ep, parts = timeline.build(scr, work, meta, mock=is_mock)
     if ep["duration"] > c["script"]["max_seconds"] and not is_mock:
         log(f"  {ep['duration']:.1f}s is long -> faster voice")
-        ep, parts = timeline.build(scr, work, meta, mock=is_mock, rate="+18%")
+        ep, parts = timeline.build(scr, work, meta, mock=is_mock, rate="+15%")
     if ep["duration"] > c["script"]["max_seconds"] + 3:
-        raise GateFail(f"too long even with a faster voice ({ep['duration']:.1f}s)")
+        raise GateFail(f"length: too long ({ep['duration']:.1f}s)")
     if ep["duration"] < c["script"]["min_seconds"]:
-        raise GateFail(f"too short ({ep['duration']:.1f}s)")
+        raise GateFail(f"length: too short ({ep['duration']:.1f}s)")
+    return ep, parts
+
+
+def render_video(ep, parts, work, look_seed):
+    c = cfg()
+    ep["seed"] = look_seed
     wav = work / "mix.wav"
-    music.mix(ep, parts, wav, c["video"]["music_volume"], seed=meta["seed"])
+    music.mix(ep, parts, wav, c["video"]["music_volume"], seed=look_seed)
     r = Renderer(ep, fps=c["video"]["fps"])
     video = work / "video.mp4"
     r.render(wav, video, crf=c["video"]["crf"])
-    make_cover(scr, ep, work / "cover.jpg", seed=meta["seed"] + 2)
+    return video, r.look.describe()
+
+
+def make_art(scr, ep, article, work, seed):
+    make_cover(scr, ep, work / "cover.jpg", seed=seed + 2)
     if scr.get("image_post", {}).get("points"):
-        make_poster(scr["image_post"], ep, article["title"], work / "image_post.jpg", seed=meta["seed"] + 1)
-    return ep, video, r.look.describe()
+        stat = next((s.get("value") for s in scr["scenes"] if s["type"] == "stat" and len(str(s.get("value", ""))) <= 5), None)
+        make_poster(scr["image_post"], ep, article["title"], work / "image_post.jpg", seed=seed + 1, badge=stat)
+
+
+def _words(scr):
+    return len(scr["hook"]["narration"].split()) + sum(len(s["narration"].split()) for s in scr["scenes"])
+
+
+def build_checked(article, scr, series_key, work, is_mock):
+    """Make everything and pass every gate. A failed gate is REPAIRED (doctor) and checked again; only when the
+    repairs are used up does this raise GateFail (then the next topic is tried)."""
+    from . import doctor
+    seed = random.randint(1, 10 ** 9)
+    look_seed = seed
+    ep = parts = video = look = None
+    need_voice, need_render = True, True
+    for rnd in range(1, 6):
+        (work / "script.json").write_text(json.dumps(scr, ensure_ascii=False, indent=2), encoding="utf-8")
+        try:
+            if need_voice:
+                ep, parts = voice_and_time(scr, series_key, work, is_mock, seed)
+                need_render = True
+            if need_render:
+                video, look = render_video(ep, parts, work, look_seed)
+            make_art(scr, ep, article, work, look_seed)
+            report = gates.run(video, ep, scr, mock=is_mock)
+        except GateFail as e:
+            msg = str(e)
+            log(f"  repair round {rnd}: {msg}")
+            if rnd == 5:
+                raise
+            need_voice = need_render = False
+            if msg.startswith("length:") or "duration" in msg:
+                too_long = "long" in msg or (ep is not None and ep["duration"] > cfg()["script"]["max_seconds"])
+                fixed = doctor.fit_length(scr, too_long, _words(scr))
+                if not fixed:
+                    raise
+                if not is_mock:
+                    fixed = scriptmod.hindi_only(fixed)
+                left = scriptmod.factcheck_code(fixed, article["text"])
+                if left or not safety.check_script(fixed)[0]:
+                    raise GateFail(f"length repair broke the facts: {left[:2]}")
+                scr, need_voice = fixed, True
+            elif "policy words" in msg:
+                doctor.fix_texts(scr, [msg])
+            elif "Devanagari" in msg:
+                scr, need_voice = scriptmod.hindi_only(scr), True
+            elif "voice" in msg or "audio" in msg:
+                need_voice = True
+            elif any(k in msg for k in ("black", "static", "resolution")):
+                look_seed += 7919                                # draw it again with a different look
+                need_render = True
+            else:
+                raise
+            continue
+        log(f"  gates passed: {report}")
+        desc = publish_facebook.caption(scr, article)
+        if is_mock:
+            return scr, ep, video, look, report, desc
+        ok, probs = policy.review(video, work / "cover.jpg", report["duration"], {
+            "title": scr["title"], "reel_caption": desc, "photo_caption": publish_facebook.photo_caption(scr, article),
+            "cover_text": scr.get("thumb_text", []) + [scr.get("thumb_text_en", "")],
+            "infographic": scr.get("image_post", {}).get("points", [])})
+        if ok:
+            return scr, ep, video, look, report, desc
+        log(f"  repair round {rnd}: monetisation review -> {probs[:3]}")
+        if rnd == 5:
+            raise GateFail(f"monetisation review could not be satisfied: {probs[:3]}")
+        doctor.fix_texts(scr, probs)
+        if doctor.visual_problem(probs):
+            look_seed += 7919
+            need_render = True
+        if not safety.check_script(scr)[0]:
+            doctor.fix_texts(scr, ["remove words that break policy: " + ", ".join(safety.check_script(scr)[1])])
+    raise GateFail("repairs used up")
 
 
 def produce_one(series_key, mode, is_mock):
@@ -112,26 +196,18 @@ def produce_one(series_key, mode, is_mock):
                                           extra_rules=notes + "\nWrite a completely different hook from: "
                                           + scr["hook"]["narration"])
                     if dedupe.hook_problem(scr["hook"]["narration"]):
-                        raise GateFail("hook still repeats an old video")
+                        scr = scriptmod.write(article, series_key, page, extra_rules=notes
+                                              + "\nUse a completely new hook style (e.g. a question about daily life).")
+                        if dedupe.hook_problem(scr["hook"]["narration"]):
+                            raise GateFail("hook still repeats an old video")
             if not is_mock:
                 from .trending import LAST_TERMS
                 scr = seo.optimise(scr, article, LAST_TERMS)
                 scr = scriptmod.hindi_only(scr)
-            (work / "script.json").write_text(json.dumps(scr, ensure_ascii=False, indent=2), encoding="utf-8")
-            ep, video, look = make_video(article, scr, series_key, work, is_mock)
-            report = gates.run(video, ep, scr, mock=is_mock)
-            log(f"  gates passed: {report}")
-            desc = publish_facebook.caption(scr, article)
+            scr, ep, video, look, report, desc = build_checked(article, scr, series_key, work, is_mock)
             (work / "caption.txt").write_text(desc, encoding="utf-8")
             (work / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
             (work / "image_caption.txt").write_text(publish_facebook.photo_caption(scr, article), encoding="utf-8")
-            if not is_mock:
-                ok, probs = policy.review(video, work / "cover.jpg", report["duration"], {
-                    "title": scr["title"], "reel_caption": desc, "photo_caption": publish_facebook.photo_caption(scr, article),
-                    "cover_text": scr.get("thumb_text", []) + [scr.get("thumb_text_en", "")],
-                    "infographic": scr.get("image_post", {}).get("points", [])})
-                if not ok:
-                    raise GateFail(f"monetisation review: {probs[:3]}")
             fb_id = story_id = photo_id = None
             if mode in ("draft", "auto") and cfg()["publish"]["facebook"] and not is_mock:
                 at = publish_slot() if mode == "auto" else None
@@ -174,7 +250,7 @@ def produce_one(series_key, mode, is_mock):
                             "mode": mode, "facebook_id": fb_id, "story_id": story_id, "photo_id": photo_id,
                             "trending": bool(article.get("trending")),
                             "facts": [scr["hook"]["narration"]] + [s["narration"] for s in scr["scenes"]],
-                            "types": [s["type"] for s in scr["scenes"]]})
+                            "types": [s["type"] for s in scr["scenes"]], "hook_style": insights.LAST_STYLE[0]})
             summary(f"### ✅ {scr['title']}\n- topic: [{article['title']}]({article['url']})\n- series: {series_key}"
                     f" · {report['duration']}s · look {look} · trending: {bool(article.get('trending'))}\n"
                     f"- mode: **{mode}** · reel `{fb_id}` · story `{story_id}` · photo `{photo_id}`\n\n```\n{desc}\n```")

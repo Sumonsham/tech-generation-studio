@@ -402,3 +402,76 @@ DRAW = {
     "hook": draw_hook, "stat": draw_stat, "fact": draw_fact, "compare": draw_compare,
     "timeline": draw_timeline, "list": draw_list, "outro": draw_outro,
 }
+
+
+def draw_reveal(ctx, look, seg, t, ep):
+    """'Guess first': a question card with a pulsing '?', then the card flips and the answer pops with a burst."""
+    d = seg["data"]
+    P = look.P
+    dur = seg["end"] - seg["start"]
+    flip_at = max(1.6, dur * 0.42)
+    for w in seg.get("words", []):                  # flip right after the spoken question mark
+        if "?" in w["w"]:
+            flip_at = max(1.2, min(dur - 1.2, w["e"] - seg["start"] + 0.35))
+            break
+    _pill(ctx, look, "सोचिए...", 380, 0.0, t, color=P["accent2"])
+    cy = 800
+    if t < flip_at + 0.25:
+        # question side (shrinks to 0 width during the flip)
+        k = 1.0 - ease_in_out_local(prog(t, flip_at - 0.05, 0.3))
+        p = ease_out(prog(t, 0.05, 0.5))
+        qs = text_surf(d.get("question", ""), "bold", 74, "#FFFFFF", max_w=780, max_lines=4, hl=P["hi"])
+        ch = max(460, qs.h + 220)
+        ctx.save()
+        ctx.translate(CX, cy)
+        ctx.scale(max(0.001, k), 1)
+        ctx.translate(-CX, -cy)
+        _card(ctx, look, 90, cy - ch / 2 + (1 - p) * 80, 900, ch, alpha=p)
+        qm = text_surf("?", "num", 150, P["hi"], max_w=200, max_lines=1)
+        paint(ctx, qm, CX, cy - ch / 2 + 95 + (1 - p) * 80, scale=1 + 0.08 * math.sin(t * 6), alpha=p)
+        paint(ctx, qs, CX, cy + 50 + (1 - p) * 80, alpha=p)
+        ctx.restore()
+        # countdown ring
+        if t < flip_at - 0.05:
+            frac = prog(t, 0.4, flip_at - 0.45)
+            ctx.set_line_width(10)
+            ctx.set_source_rgba(*rgbf(P["accent"]), 0.9)
+            ctx.arc(CX, cy + ch / 2 + 90, 44, -math.pi / 2, -math.pi / 2 + 2 * math.pi * (1 - frac))
+            ctx.stroke()
+    if t >= flip_at + 0.1:
+        tt = t - flip_at - 0.1
+        k = ease_back(prog(tt, 0, 0.35))
+        an = text_surf(d.get("answer", ""), "black", 92, P["ink"], max_w=780, max_lines=3, shadow=False)
+        ch = max(380, an.h + 200)
+        ctx.save()
+        ctx.translate(CX, cy)
+        ctx.scale(max(0.001, k), 1)
+        ctx.translate(-CX, -cy)
+        rounded_rect(ctx, 90, cy - ch / 2, 900, ch, 40)
+        ctx.set_source_rgb(*rgbf(P["hi"]))
+        ctx.fill()
+        paint(ctx, icon_surf(d.get("icon", "check-mark-button"), 130), CX, cy - ch / 2 + 20, scale=k)
+        paint(ctx, an, CX, cy + 40)
+        ctx.restore()
+        shine(ctx, 90, cy - ch / 2, 900, ch, 40, tt, 0.4)
+        # confetti burst
+        if tt < 1.4:
+            import random as _r
+            rr = _r.Random(7)
+            for i in range(36):
+                a = rr.uniform(0, 2 * math.pi)
+                sp = rr.uniform(300, 900)
+                x = CX + math.cos(a) * sp * tt
+                y = cy + math.sin(a) * sp * tt + 600 * tt * tt
+                col = (P["accent"], P["accent2"], P["hi"], "#FFFFFF")[i % 4]
+                ctx.set_source_rgba(*rgbf(col), max(0, 1 - tt / 1.4))
+                ctx.rectangle(x, y, 14, 8)
+                ctx.fill()
+
+
+def ease_in_out_local(p):
+    p = min(1.0, max(0.0, p))
+    return 4 * p ** 3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
+
+
+DRAW["reveal"] = draw_reveal

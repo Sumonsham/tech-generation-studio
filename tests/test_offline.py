@@ -84,3 +84,36 @@ def test_insights_learning(tmp_path, monkeypatch):
     assert insights.mult("palette", "violet") > 1 > insights.mult("palette", "lime")
     assert "hook 0" in L["top_hooks"] or "hook 2" in L["top_hooks"]
     assert "Hooks that worked best" in insights.writer_notes()
+
+
+def test_doctor_prunes_unprovable_scene():
+    from studio import doctor
+    scr, _ = _script()
+    scr["scenes"][1]["source_quotes"] = ["This sentence is not in the article at all, invented"]
+    n = len(scr["scenes"])
+    left = doctor.prune(scr, ["scene 2: quote not found"], mock.ARTICLE["text"], min_scenes=4)
+    assert left == [] and len(scr["scenes"]) == n - 1
+
+
+def test_doctor_keeps_good_quote():
+    from studio import doctor
+    scr, _ = _script()
+    scr["scenes"][0]["source_quotes"].append("A made-up extra quote that is nowhere")
+    assert doctor.prune(scr, ["scene 1: quote not found"], mock.ARTICLE["text"]) == []
+    assert len(scr["scenes"][0]["source_quotes"]) == 1
+
+
+def test_reveal_scene_renders(tmp_path):
+    m = json.loads(json.dumps(mock.SCRIPT))
+    m["scenes"][1] = {"type": "reveal", "narration": "अंदाज़ा लगाइए कौन-सा पुरस्कार मिला? 1956 का नोबेल!",
+                      "en": "Guess the prize? The 1956 Nobel!", "bn": "পুরস্কার কী? 1956 সালের নোবেল!",
+                      "question": "कौन-सा पुरस्कार मिला?", "answer": "1956 का नोबेल!", "icon": "trophy",
+                      "source_quotes": ["The three shared the 1956 Nobel Prize in Physics"]}
+    scr, probs = S.validate(m, cfg()["series"]["tech"], PAGE)
+    assert probs == [] and S.factcheck_code(scr, mock.ARTICLE["text"]) == []
+    ep, _ = timeline.build(scr, tmp_path, {"seed": 3, "series": "tech", "series_label": "x", "page_name": PAGE,
+                                           "title": scr["title"]}, mock=True)
+    r = Renderer(ep)
+    s = ep["segments"][2]
+    for k in (0.5, 0.8):
+        r.still(s["start"] + (s["end"] - s["start"]) * k, str(tmp_path / f"r{k}.png"))

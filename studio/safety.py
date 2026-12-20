@@ -66,6 +66,7 @@ def script_text(script):
     parts += [h.get("narration", ""), " ".join(h.get("lines", [])), h.get("kicker", "")]
     for sc in script["scenes"]:
         parts += [sc.get("narration", ""), sc.get("text", ""), sc.get("title", ""), sc.get("label", ""),
+                  sc.get("question", ""), sc.get("answer", ""),
                   sc.get("suffix", ""), " ".join(sc.get("items", []))]
         parts += [p.get("label", "") for p in sc.get("points", [])]
         for k in ("a", "b"):

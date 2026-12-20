@@ -1,5 +1,5 @@
 """Hindi script from a Wikipedia article, with two fact-checks (code + a second AI pass)."""
-import json
+import copy
 import random
 import re
 import unicodedata
@@ -8,7 +8,8 @@ from . import llm, safety
 from .motion.assets import icon_names
 from .util import cfg, devanagari_ratio, log
 
-TYPES = ["stat", "fact", "compare", "timeline", "list"]
+TYPES = ["stat", "fact", "compare", "timeline", "list", "reveal"]
+HOOK_STYLES = ["a surprising number", "a curious question", "an 'imagine...' picture", "a link to something in the viewer's pocket or home", "a then-vs-now contrast", "a little-known detail"]
 
 CTAS = [
     ("ऐसे ही रोचक तथ्यों के लिए {page} को फ़ॉलो करें।", "फ़ॉलो करें: {page}",
@@ -43,7 +44,9 @@ HARD RULES
 7. Narration word counts: hook 14-22 words; each scene 14-24 words; total of hook + scenes 85-115 words.
 8. {n_scenes} scenes, at least 3 DIFFERENT types, chosen from: stat, fact, compare, timeline, list.
    Use "stat" only for a striking number, "compare" only when the article gives TWO numbers of the same kind,
-   "timeline" only for 3-4 dated events, "list" for 3 short points.
+   "timeline" only for 3-4 dated events, "list" for 3 short points, "reveal" for a "guess first" moment: a short
+   question on screen, then the answer is revealed (both proven by the quotes).
+   Be creative like a top science YouTuber: vivid comparisons, a curiosity loop that pays off, a twist at the end.
 9. On-screen text is SHORT (it is read in 2 seconds) and must match the narration.
 10. "image_post" is a SEPARATE Facebook photo post (an infographic) about the same article but from another
    angle than the reel: 3 facts that are NOT simply the reel's lines (use other facts from the article when it has
@@ -66,7 +69,8 @@ OUTPUT: only JSON, exactly this shape:
      "a": {{"label": "short", "value": "digits", "display": "optional short Hindi form like 16 अरब"}},
      "b": {{"label": "short", "value": "digits", "display": ""}}, "source_quotes": ["..."]}},
    {{"type": "timeline", "narration": "...", "en": "...", "bn": "...", "title": "short", "points": [{{"year": "1947", "label": "max 30 characters"}}], "source_quotes": ["..."]}},
-   {{"type": "list", "narration": "...", "en": "...", "bn": "...", "title": "short", "items": ["max 40 characters", "...", "..."], "source_quotes": ["..."]}}
+   {{"type": "list", "narration": "...", "en": "...", "bn": "...", "title": "short", "items": ["max 40 characters", "...", "..."], "source_quotes": ["..."]}},
+   {{"type": "reveal", "narration": "...", "en": "...", "bn": "...", "question": "Hindi, max 50 characters", "answer": "Hindi, max 40 characters", "icon": "...", "source_quotes": ["..."]}}
  ],
  "outro": {{"question": "one genuine, thoughtful question about this topic (max 70 characters) - not 'comment karo'",
             "question_en": "the same question in English", "question_bn": "the same question in Bengali"}},
@@ -145,7 +149,7 @@ def _num_supported(n, pool):
 
 
 def visible_text(sc):
-    parts = [sc.get(k, "") for k in ("text", "title", "label", "suffix", "prefix", "value")]
+    parts = [sc.get(k, "") for k in ("text", "title", "label", "suffix", "prefix", "value", "question", "answer")]
     parts += sc.get("items", [])
     for p in sc.get("points", []):
         parts += [str(p.get("year", "")), p.get("label", "")]
@@ -194,6 +198,8 @@ def validate(sc_json, series_cfg, page):
             pts = sc.get("points") or []
             if not 2 <= len(pts) <= 4:
                 probs.append(f"scene {i}: timeline needs 2-4 points")
+        if t == "reveal" and not (sc.get("question") and sc.get("answer")):
+            probs.append(f"scene {i}: reveal needs question and answer")
         if t == "list":
             sc["items"] = [x for x in sc.get("items", []) if x][:4]
             if len(sc["items"]) < 2:
@@ -324,34 +330,46 @@ def factcheck_ai(script):
     return [f"{p.get('part')}: {p.get('why')}" for p in js.get("problems", [])] or ([] if js.get("ok") else ["checker said not ok"])
 
 
-def write(article, series_key, page, extra_rules="", max_attempts=3):
-    """-> script dict (all checks passed) or raises ValueError."""
+def _check(raw, article, scfg, page):
+    script, probs = validate(copy.deepcopy(raw), scfg, page)
+    if script is None:
+        return None, probs
+    probs += factcheck_code(script, article["text"])
+    ok, bad = safety.check_script(script)
+    if not ok:
+        probs.append("remove these words: " + ", ".join(bad))
+    return script, probs
+
+
+def write(article, series_key, page, extra_rules="", max_attempts=6):
+    """Write -> check -> REPAIR (code fix, then AI fix of only the broken parts) -> check again ...
+    A fresh rewrite is the last resort. -> script dict that passed everything, or ValueError."""
+    from . import doctor
     scfg = cfg()["series"][series_key]
     lo, hi = cfg()["script"]["scenes"]
-    feedback = ""
+    raw, probs, feedback = None, [], ""
     for attempt in range(1, max_attempts + 1):
-        prompt = PROMPT.format(page=page, series_label=scfg["label"], n_scenes=f"{lo}-{hi}",
-                               icons=", ".join(icon_names()), title=article["title"],
-                               text=article["text"][:15000],
-                               extra=(extra_rules + ("\nFIX THESE PROBLEMS FROM YOUR LAST TRY:\n" + feedback if feedback else "")))
-        raw = llm.ask_json(prompt, temperature=0.85 if attempt == 1 else 0.6)
-        script, probs = validate(raw, scfg, page)
-        if script is None:
-            feedback = "; ".join(probs)
-            continue
-        probs += factcheck_code(script, article["text"])
-        ok, bad = safety.check_script(script)
-        if not ok:
-            probs.append("remove these words: " + ", ".join(bad))
-        if not probs:
+        if raw is None or attempt == max_attempts:
+            prompt = PROMPT.format(page=page, series_label=scfg["label"], n_scenes=f"{lo}-{hi}",
+                                   icons=", ".join(icon_names()), title=article["title"], text=article["text"][:15000],
+                                   extra=(extra_rules + ("\nAVOID THESE PROBLEMS:\n" + feedback if feedback else "")))
+            raw = llm.ask_json(prompt, temperature=0.85 if attempt == 1 else 0.6)
+        else:
+            raw = doctor.repair_script(raw, probs, article)
+        script, probs = _check(raw, article, scfg, page)
+        if script is not None and probs and all(p.startswith(("scene", "image_post", "hook")) for p in probs):
+            left = doctor.prune(script, probs, article["text"], min_scenes=lo)
+            if not left:
+                probs = []
+        if script is not None and not probs:
             ai = factcheck_ai(script)
-            probs += [f"fact-check: {p}" for p in ai]
-        if not probs:
+            probs = [f"fact-check: {p}" for p in ai]
+        if script is not None and not probs:
             log(f"  script OK (attempt {attempt})")
             return script
-        log(f"  script attempt {attempt} rejected: {probs[:4]}")
-        feedback = "\n".join(f"- {p}" for p in probs[:12]) + "\nPrevious JSON:\n" + json.dumps(raw, ensure_ascii=False)[:4000]
-    raise ValueError(f"script failed checks: {probs[:5]}")
+        log(f"  script attempt {attempt}: {len(probs)} problem(s) -> repairing: {probs[:3]}")
+        feedback = "\n".join(f"- {p}" for p in probs[:12])
+    raise ValueError(f"script could not be repaired: {probs[:5]}")
 
 
 TRANSLIT = """These words appear inside Hindi narration that will be read aloud by a Hindi voice. Write each one in
