@@ -144,7 +144,7 @@ def make_cover(script, ep, out_jpg, seed=1):
         paint(ctx, es, W / 2, y + es.h / 2 + 40)
     _arrow(ctx, 200, 1080, 320, 860, bend=-150)
     tag = text_surf({"tech": "TECH FACT", "science": "SCIENCE", "space": "SPACE", "inventions": "INVENTION",
-                     "engineering": "ENGINEERING", "nature": "NATURE"}.get(ep.get("series"), "FACT"),
+                     "engineering": "ENGINEERING", "nature": "NATURE", "cricket": "CRICKET", "cinema": "CINEMA"}.get(ep.get("series"), "FACT"),
                     "latin", 46, P["ink"], max_w=600, max_lines=1, shadow=False)
     rounded_rect(ctx, W / 2 - tag.w / 2 + 6, 300, tag.w - 12, 80, 40)
     ctx.set_source_rgb(*rgbf(P["accent"]))

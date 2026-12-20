@@ -39,6 +39,9 @@ HARD RULES
    no "यकीन नहीं होगा", no "100% सच", no fear, no false promise.
 4. Never ask people to comment / like / share / tag (Meta treats it as engagement bait).
 5. No religion, politics, violence, medical or money advice, no living person in a bad light.
+   Sports / films: only records, history, numbers and making-of facts; write records "as of" the year the article
+   gives; never a person's private life, rumours or controversies; no spoilers; never quote film dialogues or song
+   lyrics; no betting or fantasy-team tips.
 6. Every hook/scene also has "en": a natural English subtitle and "bn": a natural Bengali (বাংলা) subtitle, both
    with exactly the same meaning as its narration (shown at the bottom of the video). Use 0-9 digits everywhere.
 7. Narration word counts: hook 14-22 words; each scene 14-24 words; total of hook + scenes 85-115 words.

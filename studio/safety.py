@@ -23,7 +23,7 @@ TOPIC_BLOCK = [
 TEXT_BLOCK = [
     # religion / communal / politics
     "धर्म", "हिंदू", "हिन्दू", "मुस्लिम", "इस्लाम", "ईसाई", "मंदिर", "मस्जिद", "जाति", "दंगा", "चुनाव", "भाजपा",
-    "कांग्रेस", "मोदी", "राहुल",
+    "कांग्रेस",
     # violence / gore / tragedy
     "खून", "लाश", "हत्या", "आत्महत्या", "कत्ल", "क़त्ल", "आतंक", "बम", "हथियार", "बंदूक", "नरसंहार", "मौत का",
     # adult / drugs
@@ -32,6 +32,7 @@ TEXT_BLOCK = [
     "इलाज करें", "दवा लें", "दवाई लें", "निवेश करें", "पैसे कमाएं", "पैसा कमाएं", "गारंटी", "डॉक्टर की ज़रूरत नहीं",
     # misinformation / clickbait
     "षड्यंत्र", "साज़िश", "100% सच", "100 प्रतिशत सच", "शॉकिंग", "होश उड़", "यकीन नहीं होगा", "सरकार छुपा",
+    "अफेयर", "तलाक", "विवाद", "फिक्सिंग", "गिरफ्तार", "स्पॉयलर",
     # engagement bait (Meta demotes it)
     "कमेंट करें", "कमेंट करो", "शेयर करें", "शेयर करो", "लाइक करें", "लाइक करो", "टैग करें", "टैग करो",
     "1 लिखें", "हाँ लिखें", "yes लिखें", "comment करें", "share करें", "like करें", "tag करें",
@@ -42,9 +43,17 @@ EN_BLOCK = ["comment below", "share this", "tag a friend", "like if", "shocking"
             "conspiracy", "guaranteed"]
 
 
-def topic_ok(title, categories, intro=""):
+PEOPLE_BLOCK = ["controvers", "scandal", "arrest", "convicted", "allegation", "affair", "divorce", "match-fixing",
+                "match fixing", "doping", "banned", "lawsuit", "assault", "politician", "member of parliament",
+                "rajya sabha", "lok sabha", "political party", "adult film", "pornograph", "erotic"]
+
+
+def topic_ok(title, categories, intro="", people_ok=False):
     blob = " ".join([title, *categories]).lower()
-    for w in TOPIC_BLOCK:
+    rules = TOPIC_BLOCK
+    if people_ok:                     # sports / film series: living people allowed, but never a risky person/topic
+        rules = [w for w in TOPIC_BLOCK if w not in ("living people", "deaths")] + PEOPLE_BLOCK
+    for w in rules:
         if w in blob:
             return False, f"topic: '{w}'"
     if re.match(r"^(list of|lists of|outline of|index of)", title.lower()):

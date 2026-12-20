@@ -66,7 +66,7 @@ def candidates(series_key, used, rng):
     return out
 
 
-def _check(title, lang, used, min_chars):
+def _check(title, lang, used, min_chars, series_key=None):
     try:
         a = fetch(title, lang)
     except Exception as e:
@@ -77,7 +77,8 @@ def _check(title, lang, used, min_chars):
     if len(a["text"]) < min_chars:
         log(f"  skip {title}: too short ({len(a['text'])} chars)")
         return None
-    ok, why = safety.topic_ok(a["title"], a["categories"])
+    people_ok = bool(cfg()["series"].get(series_key or "", {}).get("people_ok"))
+    ok, why = safety.topic_ok(a["title"], a["categories"], people_ok=people_ok)
     if not ok:
         log(f"  skip {title}: {why}")
         return None
@@ -95,7 +96,7 @@ def pick(series_key, used_titles, seed=None, max_tries=12):
     from .insights import prefer_trending
     picks = trending.trending_picks(used)[:6] if prefer_trending() else []
     for title, s_key, sc in picks:
-        a = _check(title, lang, used, min_chars)
+        a = _check(title, lang, used, min_chars, s_key)
         if a:
             a["series"], a["trending"] = s_key, True
             log(f"  TRENDING topic: {a['title']} ({s_key}, score {sc})")
@@ -104,7 +105,7 @@ def pick(series_key, used_titles, seed=None, max_tries=12):
     cands = candidates(series_key, used, rng)[:max_tries]
     ranked = sorted(cands, key=lambda t: -trending.article_views(t, lang))
     for title in ranked:
-        a = _check(title, lang, used, min_chars)
+        a = _check(title, lang, used, min_chars, series_key)
         if a:
             a["series"], a["trending"] = series_key, False
             log(f"  topic: {a['title']} ({len(a['text'])} chars)")

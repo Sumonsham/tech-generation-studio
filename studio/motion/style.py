@@ -25,6 +25,8 @@ SERIES_PALETTES = {
     "inventions": ["solar", "royal", "ruby", "ocean"],
     "engineering": ["ocean", "solar", "royal", "lime"],
     "nature": ["emerald", "lime", "ocean", "solar"],
+    "cricket": ["emerald", "royal", "ocean", "solar"],
+    "cinema": ["ruby", "royal", "violet", "solar"],
 }
 MOTIFS = ["grid", "dots", "circuit", "hex", "rings"]
 TRANSITIONS = ["zoom", "push", "rise"]

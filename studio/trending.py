@@ -14,7 +14,7 @@ from .topics import UA, api
 from .util import cfg, log
 
 SKIP = re.compile(r"^(Main Page|Special:|Wikipedia:|Portal:|File:|Help:|Template:|Category:|Talk:|User:|List of|Lists of|"
-                  r"Deaths in|\d{4}( in |$)|.*\(film\)|.*\(TV series\)|.*\(song\)|.*\(album\)|.*season\b|.*election)", re.I)
+                  r"Deaths in|\d{4}( in |$)|.*\(TV series\)|.*\(song\)|.*\(album\)|.*season\b|.*election)", re.I)
 
 
 def wiki_top(lang="en", days_back=1, limit=250):
@@ -76,10 +76,12 @@ inventions, engineering and nature. Below are the topics people are searching fo
 (Google Trends India + Wikipedia most-viewed, with search/view counts).
 
 Pick up to 8 topics that would make a great, SAFE fact video: things, places, discoveries, technologies, missions,
-animals, natural phenomena, historic inventions, big structures, events in science/space/tech.
-NEVER pick: a living person, a celebrity, an actor/film/TV show/song, a politician/party/election, religion,
-a crime, war, accident, disaster, death or any tragedy, a disease or medicine, betting/crypto/stock tips,
-adult content, a sports match/player, piracy / torrent / shadow-library / hacking sites, government ID or
+animals, natural phenomena, historic inventions, big structures, events in science/space/tech; CRICKET (tournaments,
+grounds, rules, records, a great player's career records) as series "cricket"; FILMS (a film, its making,
+box office, visual effects, awards, a famous actor's film records) as series "cinema".
+NEVER pick: gossip or a celebrity's private life, a controversy / scandal / court case / match-fixing, a TV show or
+song, a politician/party/election, religion, a crime, war, accident, disaster, death or any tragedy, a disease or
+medicine, betting/fantasy-sports/crypto/stock tips, adult content, piracy / torrent / shadow-library / hacking sites, government ID or
 schemes, a company or app as a brand (Google, YouTube, Hotstar...) unless it is a technology itself, or anything
 illegal. When in doubt, leave it out - an empty list is fine.
 Give each pick the matching series key: {series_keys}.

@@ -22,7 +22,8 @@ Partner Monetization Policies, Community Standards and originality guidelines. R
 - a real person shown or named in a negative way, copyrighted characters, logos used as the main visual
 - unoriginal content: looks like a slideshow of still images, a re-upload or a template with no real value
 - AI content presented in a misleading way
-Animated infographics, icons, numbers, original narration, subtitles and source links are FINE.
+Animated infographics, icons, numbers, original narration, subtitles and source links are FINE. Factual,
+neutral mentions of films, cricket, players or actors and their records are FINE.
 Answer only JSON: {{"ok": true/false, "problems": ["..."]}}
 
 POST TEXTS:

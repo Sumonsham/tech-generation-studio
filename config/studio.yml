@@ -9,12 +9,12 @@ videos_per_run: 1
 # সপ্তাহের পরিকল্পনা: [সকালের রান, সন্ধ্যার রান]  (IST)
 weekly_plan:
   mon: [tech, science]
-  tue: [space, inventions]
+  tue: [space, cinema]
   wed: [tech, engineering]
-  thu: [science, nature]
+  thu: [science, cricket]
   fri: [inventions, space]
-  sat: [engineering, tech]
-  sun: [nature, science]
+  sat: [engineering, cinema]
+  sun: [nature, cricket]
 
 series:
   tech:
@@ -42,6 +42,18 @@ series:
     accent_icon: "🏗️"
     categories: ["Bridges", "Skyscrapers", "Tunnels", "Dams", "High-speed rail", "Canals"]
     seeds: ["Burj Khalifa", "Chenab Rail Bridge", "Atal Tunnel", "Panama Canal", "Suez Canal", "Channel Tunnel", "Three Gorges Dam", "Statue of Unity", "Golden Gate Bridge", "Shinkansen", "Maglev", "Large Hadron Collider", "Eiffel Tower", "Bandra–Worli Sea Link", "Gotthard Base Tunnel", "Akashi Kaikyō Bridge", "Hoover Dam", "Delhi Metro", "Pamban Bridge", "Bhakra Dam"]
+  cricket:
+    label: "क्रिकेट के मज़ेदार तथ्य"
+    accent_icon: "🏏"
+    people_ok: true            # খেলোয়াড়দের রেকর্ড/পরিসংখ্যান চলবে; ব্যক্তিগত জীবন, বিতর্ক, গুজব কখনো নয়
+    categories: ["Cricket World Cup", "Indian Premier League", "Cricket grounds in India", "Cricket records and statistics", "Cricket equipment", "Forms of cricket"]
+    seeds: ["Cricket World Cup", "Indian Premier League", "Eden Gardens", "Narendra Modi Stadium", "Lord's", "Melbourne Cricket Ground", "The Ashes", "Test cricket", "Twenty20", "One Day International", "Cricket ball", "Cricket bat", "Hawk-Eye", "Decision Review System", "Duckworth–Lewis–Stern method", "Super Over", "Hat-trick (cricket)", "Duck (cricket)", "Century (cricket)", "Day/night cricket", "1983 Cricket World Cup", "2011 Cricket World Cup Final", "ICC Women's Cricket World Cup", "Ranji Trophy", "Sachin Tendulkar", "Virat Kohli", "Mithali Raj", "Don Bradman"]
+  cinema:
+    label: "फ़िल्मी दुनिया के तथ्य"
+    accent_icon: "🎬"
+    people_ok: true            # ফিল্ম/অভিনেতার রেকর্ড, বানানোর গল্প চলবে; গসিপ, বিতর্ক, স্পয়লার, সংলাপ/গান কখনো নয়
+    categories: ["Indian films by year", "Films that won the Best Visual Effects Academy Award", "Highest-grossing films", "Film formats", "Film production"]
+    seeds: ["Raja Harishchandra", "Mughal-e-Azam", "Sholay", "Pather Panchali", "Lagaan", "Dangal (film)", "Baahubali 2: The Conclusion", "RRR (film)", "Dadasaheb Phalke Award", "National Film Awards", "Bollywood", "Cinema of India", "Avatar (2009 film)", "Titanic (1997 film)", "Jurassic Park (film)", "Visual effects", "Motion capture", "IMAX", "Dolby Atmos", "Green screen", "Animation", "Toy Story", "Oscars", "Satyajit Ray"]
   nature:
     label: "प्रकृति के राज़"
     accent_icon: "🌿"
