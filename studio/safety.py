@@ -36,6 +36,8 @@ TEXT_BLOCK = [
     "कमेंट करें", "कमेंट करो", "शेयर करें", "शेयर करो", "लाइक करें", "लाइक करो", "टैग करें", "टैग करो",
     "1 लिखें", "हाँ लिखें", "yes लिखें", "comment करें", "share करें", "like करें", "tag करें",
 ]
+TEXT_BLOCK += ["ধর্ম", "হিন্দু", "মুসলিম", "মন্দির", "মসজিদ", "দাঙ্গা", "নির্বাচন", "খুন", "আত্মহত্যা", "বোমা",
+               "কমেন্ট করুন", "শেয়ার করুন", "লাইক করুন", "ট্যাগ করুন", "শকিং", "১০০% সত্যি"]
 EN_BLOCK = ["comment below", "share this", "tag a friend", "like if", "shocking", "you won't believe", "100% true",
             "conspiracy", "guaranteed"]
 
@@ -53,7 +55,7 @@ def topic_ok(title, categories, intro=""):
 def text_problems(text):
     low = text.lower()
     # a blocked word must START a word (so "बम" does not match "एल्बम")
-    out = [w for w in TEXT_BLOCK if re.search(r"(?<![\u0900-\u097Fa-z])" + re.escape(w.lower()), low)]
+    out = [w for w in TEXT_BLOCK if re.search(r"(?<![\u0900-\u097F\u0980-\u09FFa-z])" + re.escape(w.lower()), low)]
     out += [w for w in EN_BLOCK if w in low]
     return out
 
@@ -72,7 +74,11 @@ def script_text(script):
     parts += [script["outro"].get("question", ""), " ".join(script.get("thumb_text", [])), script.get("thumb_text_en", "")]
     ip = script.get("image_post") or {}
     parts += [ip.get("headline", ""), ip.get("caption", "")] + [p.get("text", "") for p in ip.get("points", [])]
-    parts += [script["hook"].get("en", "")] + [sc.get("en", "") for sc in script["scenes"]]
+    parts += [script["hook"].get("en", ""), script["hook"].get("bn", "")]
+    parts += [sc.get("en", "") + " " + sc.get("bn", "") for sc in script["scenes"]]
+    parts += [script.get("description_en", ""), script.get("description_bn", ""), ip.get("caption_en", ""),
+              ip.get("caption_bn", ""), ip.get("headline_en", ""), ip.get("headline_bn", "")]
+    parts += [p.get("en", "") + " " + p.get("bn", "") for p in ip.get("points", [])]
     return "\n".join(p for p in parts if p)
 
 

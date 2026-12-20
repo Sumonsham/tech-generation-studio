@@ -24,11 +24,15 @@ def caption(script, article):
     c = cfg()
     seo = script.get("seo") or {}
     lines = [seo.get("first_line") or script["title"], "", script.get("description", "").strip(), ""]
+    if script.get("description_en"):
+        lines += ["🇬🇧 " + script["description_en"].strip(), ""]
+    if script.get("description_bn"):
+        lines += ["বাংলা: " + script["description_bn"].strip(), ""]
     if seo.get("search_terms"):
         lines += ["🔎 " + " | ".join(seo["search_terms"]), ""]
     lines.append(f"📚 स्रोत: Wikipedia — {article['url']} (CC BY-SA 4.0)")
     if c["publish"].get("ai_voice_note", True):
-        lines.append("🎙️ इस वीडियो में AI आवाज़ का इस्तेमाल हुआ है।")
+        lines.append("🎙️ इस वीडियो में AI आवाज़ का इस्तेमाल हुआ है। / AI voice used.")
     tags = script.get("hashtags", [])
     if tags:
         lines += ["", " ".join(tags)]
@@ -130,8 +134,12 @@ def upload_story(video):
 
 def photo_caption(script, article):
     ip = script.get("image_post") or {}
-    lines = [ip.get("headline", ""), "", ip.get("caption", "").strip(), "",
-             f"📚 स्रोत: Wikipedia — {article['url']} (CC BY-SA 4.0)"]
+    lines = [ip.get("headline", ""), "", ip.get("caption", "").strip(), ""]
+    if ip.get("caption_en"):
+        lines += ["🇬🇧 " + ip["caption_en"].strip(), ""]
+    if ip.get("caption_bn"):
+        lines += ["বাংলা: " + ip["caption_bn"].strip(), ""]
+    lines += [f"📚 स्रोत / Source: Wikipedia — {article['url']} (CC BY-SA 4.0)"]
     tags = script.get("hashtags", [])
     if tags:
         lines += ["", " ".join(tags[:3])]

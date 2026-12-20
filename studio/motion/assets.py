@@ -16,6 +16,8 @@ FONT_FILES = {
     "medium": "Mukta-Medium.ttf",
     "num": "Poppins-Black.ttf",
     "latin": "Poppins-Bold.ttf",
+    "bn": "HindSiliguri-Bold.ttf",
+    "bn_semi": "HindSiliguri-SemiBold.ttf",
 }
 
 
@@ -87,6 +89,7 @@ def wrap(text, fnt, max_w):
 
 def fit_font(text, key, size, max_w, max_lines, min_size=34):
     """Largest font size (<= size) whose wrapped text fits in max_lines."""
+    min_size = min(min_size, size)
     while size > min_size:
         f = font(key, size)
         lines = wrap(text, f, max_w)
@@ -98,7 +101,7 @@ def fit_font(text, key, size, max_w, max_lines, min_size=34):
 
 
 _TEXT_CACHE = {}
-NUMLIKE = re.compile(r"[\d०-९]")
+NUMLIKE = re.compile(r"[\d०-९০-৯]")
 
 
 def text_surf(text, key="bold", size=64, color="#FFFFFF", max_w=900, max_lines=4, align="center",

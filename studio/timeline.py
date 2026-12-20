@@ -27,16 +27,17 @@ def english_words(en, hindi_words, dur):
 
 def segments_from_script(script):
     segs = [{"type": "hook", "data": dict(script["hook"]), "narration": script["hook"]["narration"],
-             "en": script["hook"].get("en", "")}]
+             "en": script["hook"].get("en", ""), "bn": script["hook"].get("bn", "")}]
     fact_i = 0
     for sc in script["scenes"]:
         d = dict(sc)
         if sc["type"] == "fact":
             fact_i += 1
             d["index"] = fact_i
-        segs.append({"type": sc["type"], "data": d, "narration": sc["narration"], "en": sc.get("en", "")})
+        segs.append({"type": sc["type"], "data": d, "narration": sc["narration"], "en": sc.get("en", ""),
+                     "bn": sc.get("bn", "")})
     segs.append({"type": "outro", "data": dict(script["outro"]), "narration": script["outro"]["narration"],
-                 "en": script["outro"].get("en", "")})
+                 "en": script["outro"].get("en", ""), "bn": script["outro"].get("bn", "")})
     return segs
 
 
@@ -54,6 +55,8 @@ def build(script, work, meta, mock=False, rate=None):
         s["words"] = [{"w": w["w"], "s": round(a0 + w["s"], 3), "e": round(a0 + w["e"], 3)} for w in words]
         s["en_words"] = [{"w": w["w"], "s": round(a0 + w["s"], 3), "e": round(a0 + w["e"], 3)}
                          for w in english_words(s.get("en"), words, dur)]
+        s["bn_words"] = [{"w": w["w"], "s": round(a0 + w["s"], 3), "e": round(a0 + w["e"], 3)}
+                         for w in english_words(s.get("bn"), words, dur)]
         s["voice"] = dur
         t = a0 + dur + tail
         s["end"] = round(t, 3)

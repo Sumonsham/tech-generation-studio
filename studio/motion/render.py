@@ -35,10 +35,10 @@ def chunk_words(words, target=4):
 
 class Captions:
     """English subtitles at the bottom (YouTube style: bold white, black outline, the spoken word in colour)."""
-    SIZE = 58
+    SIZE = 56
     FONT = "latin"
     MAXW = 920
-    Y = 1470
+    Y = 1420
 
     def __init__(self, seg_words, look):
         self.look = look
@@ -93,6 +93,25 @@ class Captions:
                 return
 
 
+class BengaliLine:
+    """Bengali subtitle under the English one: the whole phrase of the moment, no word highlight."""
+    Y = 1505
+
+    def __init__(self, seg_words, look):
+        self.look = look
+        self.chunks = [c for ws in seg_words for c in chunk_words(ws, target=5)]
+
+    def draw(self, ctx, t):
+        for ch in self.chunks:
+            if ch["s"] - 0.05 <= t < ch["e"]:
+                txt = " ".join(w["w"] for w in ch["words"])
+                s = text_surf(txt, "bn", 46, "#FFE9A8", max_w=960, max_lines=2, shadow=True, stroke=6,
+                              stroke_color="#000000", spacing=1.0)
+                p = ease_out(prog(t, ch["s"] - 0.05, 0.14))
+                paint(ctx, s, W / 2, self.Y + s.h / 2 - 30, alpha=p)
+                return
+
+
 # ------------------------------------------------------------------ top bar
 def draw_topbar(ctx, look, ep, t):
     """A clean Reel: no story-style progress bars, no profile picture/name row (Facebook already shows the page
@@ -112,6 +131,7 @@ class Renderer:
         self.look = Look(ep.get("seed", 1), ep.get("series", "tech"))
         subs = [s.get("en_words") or s.get("words", []) for s in ep["segments"]]
         self.captions = Captions(subs, self.look)
+        self.bengali = BengaliLine([s.get("bn_words") or [] for s in ep["segments"]], self.look)
         self.surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
         self.cuts = [s["start"] for s in ep["segments"][1:]]
         self.T = 0.30
@@ -196,6 +216,7 @@ class Renderer:
                 self._streak(ctx, u)
         draw_topbar(ctx, look, ep, t)
         self.captions.draw(ctx, t)
+        self.bengali.draw(ctx, t)
         self.surface.flush()
         return self.surface
 

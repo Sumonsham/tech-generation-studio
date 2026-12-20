@@ -38,8 +38,8 @@ HARD RULES
    no "यकीन नहीं होगा", no "100% सच", no fear, no false promise.
 4. Never ask people to comment / like / share / tag (Meta treats it as engagement bait).
 5. No religion, politics, violence, medical or money advice, no living person in a bad light.
-6. Every hook/scene also has "en": a natural English subtitle with exactly the same meaning as its narration
-   (shown at the bottom of the video).
+6. Every hook/scene also has "en": a natural English subtitle and "bn": a natural Bengali (বাংলা) subtitle, both
+   with exactly the same meaning as its narration (shown at the bottom of the video). Use 0-9 digits everywhere.
 7. Narration word counts: hook 14-22 words; each scene 14-24 words; total of hook + scenes 85-115 words.
 8. {n_scenes} scenes, at least 3 DIFFERENT types, chosen from: stat, fact, compare, timeline, list.
    Use "stat" only for a striking number, "compare" only when the article gives TWO numbers of the same kind,
@@ -56,27 +56,30 @@ HARD RULES
 OUTPUT: only JSON, exactly this shape:
 {{
  "title": "Hindi title, max 60 characters",
- "hook": {{"narration": "...", "en": "English subtitle", "lines": ["2 or 3 short headline lines, max 18 characters each"], "icon": "...",
+ "hook": {{"narration": "...", "en": "English subtitle", "bn": "বাংলা সাবটাইটেল", "lines": ["2 or 3 short headline lines, max 18 characters each"], "icon": "...",
           "kicker": "very short tag, e.g. क्या आप जानते हैं?"}},
  "scenes": [
-   {{"type": "stat", "narration": "...", "en": "...", "value": "digits only, e.g. 1947", "prefix": "", "suffix": "short Hindi words under the number",
+   {{"type": "stat", "narration": "...", "en": "...", "bn": "...", "value": "digits only, e.g. 1947", "prefix": "", "suffix": "short Hindi words under the number",
      "label": "one short line", "icon": "...", "source_quotes": ["..."]}},
-   {{"type": "fact", "narration": "...", "en": "...", "text": "the fact in max 90 characters", "icon": "...", "source_quotes": ["..."]}},
-   {{"type": "compare", "narration": "...", "en": "...", "title": "short", "unit": "",
+   {{"type": "fact", "narration": "...", "en": "...", "bn": "...", "text": "the fact in max 90 characters", "icon": "...", "source_quotes": ["..."]}},
+   {{"type": "compare", "narration": "...", "en": "...", "bn": "...", "title": "short", "unit": "",
      "a": {{"label": "short", "value": "digits", "display": "optional short Hindi form like 16 अरब"}},
      "b": {{"label": "short", "value": "digits", "display": ""}}, "source_quotes": ["..."]}},
-   {{"type": "timeline", "narration": "...", "en": "...", "title": "short", "points": [{{"year": "1947", "label": "max 30 characters"}}], "source_quotes": ["..."]}},
-   {{"type": "list", "narration": "...", "en": "...", "title": "short", "items": ["max 40 characters", "...", "..."], "source_quotes": ["..."]}}
+   {{"type": "timeline", "narration": "...", "en": "...", "bn": "...", "title": "short", "points": [{{"year": "1947", "label": "max 30 characters"}}], "source_quotes": ["..."]}},
+   {{"type": "list", "narration": "...", "en": "...", "bn": "...", "title": "short", "items": ["max 40 characters", "...", "..."], "source_quotes": ["..."]}}
  ],
  "outro": {{"question": "one genuine, thoughtful question about this topic (max 70 characters) - not 'comment karo'",
-            "question_en": "the same question in English"}},
- "image_post": {{"headline": "Hindi, max 40 characters", "icon": "...",
-                "points": [{{"icon": "...", "text": "Hindi fact, max 70 characters"}}, {{"icon": "...", "text": "..."}}, {{"icon": "...", "text": "..."}}],
+            "question_en": "the same question in English", "question_bn": "the same question in Bengali"}},
+ "image_post": {{"headline": "Hindi, max 40 characters", "headline_en": "English", "headline_bn": "Bengali", "icon": "...",
+                "points": [{{"icon": "...", "text": "Hindi fact, max 60 characters", "en": "same in English, max 60", "bn": "same in Bengali, max 60"}},
+                           {{"icon": "...", "text": "...", "en": "...", "bn": "..."}}, {{"icon": "...", "text": "...", "en": "...", "bn": "..."}}],
                 "source_quotes": ["exact English phrases from the article that prove the 3 points"],
-                "caption": "2-3 Hindi sentences for this photo post, different from the reel description"}},
+                "caption": "2-3 Hindi sentences for this photo post, different from the reel description",
+                "caption_en": "the same in English", "caption_bn": "the same in Bengali"}},
  "thumb_text": ["line 1", "line 2"],
  "thumb_text_en": "short English line",
  "description": "2 short Hindi sentences for the Facebook caption (no hashtags here)",
+ "description_en": "the same 2 sentences in English", "description_bn": "the same 2 sentences in Bengali",
  "hashtags": ["3 to 5 relevant hashtags"]
 }}
 {extra}
@@ -87,7 +90,7 @@ ARTICLE: {title}
 CHECK_PROMPT = """You are a strict fact-checker for a Hindi science video. For each PART below, compare the Hindi
 narration and on-screen text with the English SOURCE quotes. Flag anything that is not supported by the quotes:
 an invented fact, a wrong number or year, an exaggeration ("सबसे", "पहला", "दुनिया का" without support), or a
-misleading hook, or an ENGLISH SUBTITLE whose meaning differs from the Hindi.
+misleading hook, or an ENGLISH or BENGALI SUBTITLE whose meaning differs from the Hindi.
 Translation and simplification are fine; a changed meaning is not.
 The HOOK may only use facts found in any of the quotes.
 Answer only JSON: {{"ok": true/false, "problems": [{{"part": "...", "why": "..."}}]}}
@@ -96,7 +99,8 @@ Answer only JSON: {{"ok": true/false, "problems": [{{"part": "...", "why": "..."
 
 
 # ----------------------------------------------------------------------------- helpers
-DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+DEV_DIGITS = str.maketrans("०१२३४५६७८९০১২৩৪৫৬৭৮৯", "01234567890123456789")
+BN_CTA = "এমন আরও তথ্যের জন্য {page} ফলো করুন।"
 
 
 def norm(s):
@@ -203,14 +207,17 @@ def validate(sc_json, series_cfg, page):
         probs.append("use at least 3 different scene types")
     q = (s["outro"].get("question") or "").strip()
     qe = (s["outro"].get("question_en") or "").strip()
+    qb = (s["outro"].get("question_bn") or "").strip()
     narr, pill, en = random.choice(CTAS)
     page_hi = cfg().get("page_name_hi") or page
     s["outro"] = {"question": q, "narration": f"{q} {narr.format(page=page_hi)}".strip(), "cta": pill.format(page=page),
                   "en": f"{qe} {en.format(page=page)}".strip()}
     for part in [h] + sc_out:
-        if not (part.get("en") or "").strip():
-            probs.append("every hook/scene needs its English subtitle 'en'")
+        if not (part.get("en") or "").strip() or not (part.get("bn") or "").strip():
+            probs.append("every hook/scene needs its English 'en' and Bengali 'bn' subtitle")
             break
+    s["outro"]["bn"] = f"{qb} {BN_CTA.format(page=page)}".strip()
+    s["outro"]["question_en"], s["outro"]["question_bn"] = qe, qb
     ip = s.get("image_post") or {}
     pts = [p for p in ip.get("points", []) if isinstance(p, dict) and p.get("text")][:3]
     for p in pts:
@@ -286,7 +293,7 @@ def factcheck_code(script, article_text):
             probs.append(f"image_post: quote not found word-for-word in the article (no '...', no edits): \"{q[:90]}\"")
         ipool |= numbers(q)
     for p in ip.get("points", []) + [{"text": ip.get("headline", "")}]:
-        for n in numbers(p.get("text", "")):
+        for n in numbers(" ".join([p.get("text", ""), p.get("en", ""), p.get("bn", "")])):
             if not _num_supported(n, ipool | all_nums):
                 probs.append(f"image_post: number {n} is not in any source quote")
     h = script["hook"]
@@ -302,6 +309,7 @@ def factcheck_ai(script):
     for i, sc in enumerate(script["scenes"]):
         allq += sc["source_quotes"]
         parts.append(f"PART scene {i + 1}\nHINDI: {sc['narration']}\nENGLISH SUBTITLE: {sc.get('en', '')}\n"
+                     f"BENGALI SUBTITLE: {sc.get('bn', '')}\n"
                      f"ON SCREEN: {visible_text(sc)}\nSOURCE: {' | '.join(sc['source_quotes'])}")
     h = script["hook"]
     parts.insert(0, f"PART hook\nHINDI: {h['narration']}\nENGLISH SUBTITLE: {h.get('en', '')}\n"
