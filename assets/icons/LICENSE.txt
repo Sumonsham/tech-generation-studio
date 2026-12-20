@@ -1,0 +1,3 @@
+Icons: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Apache License 2.0.
+Taken from the @iconify-json/noto package. Free to use commercially, including in monetized videos.
+Fonts (../fonts): Mukta and Poppins, SIL Open Font License 1.1 (see OFL-*.txt).

@@ -1,0 +1,80 @@
+name: Daily Studio
+
+on:
+  schedule:
+    # UTC times. 03:47 UTC = 09:17 IST, 13:53 UTC = 19:23 IST (minutes off the hour: GitHub runs those on time more often)
+    - cron: "47 3 * * *"
+    - cron: "53 13 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "draft (Page drafts) / auto (go live) / none (only make the video)"
+        required: false
+        default: "draft"
+      series:
+        description: "optional: tech / science / space / inventions / engineering / nature"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: System packages (FFmpeg, Hindi text shaping, cairo)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b libcairo2 > /dev/null
+
+      - name: Python packages
+        run: pip install -r requirements.txt
+
+      - name: Make the video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          # manual run: the mode typed in the box; scheduled run: the PUBLISH_MODE repository variable (default draft)
+          PUBLISH_MODE: ${{ github.event.inputs.mode || vars.PUBLISH_MODE || 'draft' }}
+          SERIES: ${{ github.event.inputs.series }}
+        run: python -m studio run
+
+      - name: Save history (so topics never repeat)
+        if: success()
+        run: |
+          git config user.name "studio-bot"
+          git config user.email "studio-bot@users.noreply.github.com"
+          git add data/episodes.json
+          git diff --cached --quiet || (git commit -m "history: $(date -u +%F' '%H:%M)" && git pull --rebase -q && git push -q)
+
+      - name: Keep the video for 5 days (download from this run's page)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_number }}
+          path: |
+            out/**/video.mp4
+            out/**/cover.jpg
+            out/**/caption.txt
+            out/**/script.json
+            out/**/report.json
+            out/**/image_post.jpg
+            out/**/image_caption.txt
+          retention-days: 5
+          if-no-files-found: ignore

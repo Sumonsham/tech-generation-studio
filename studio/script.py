@@ -1,0 +1,312 @@
+"""Hindi script from a Wikipedia article, with two fact-checks (code + a second AI pass)."""
+import json
+import random
+import re
+import unicodedata
+
+from . import llm, safety
+from .motion.assets import icon_names
+from .util import cfg, devanagari_ratio, log
+
+TYPES = ["stat", "fact", "compare", "timeline", "list"]
+
+CTAS = [
+    ("ऐसे ही रोचक तथ्यों के लिए {page} को फ़ॉलो करें।", "फ़ॉलो करें: {page}",
+     "Follow {page} for more amazing facts."),
+    ("रोज़ नई टेक और साइंस की बातें जानने के लिए {page} से जुड़े रहें।", "रोज़ नए तथ्य • {page}",
+     "Stay with {page} for new tech and science every day."),
+    ("ऐसी ही दिलचस्प जानकारी के लिए {page} को फ़ॉलो कर लीजिए।", "ऐसे और तथ्यों के लिए फ़ॉलो करें",
+     "Follow {page} for more interesting facts like this."),
+    ("अगला तथ्य और भी दिलचस्प होगा, {page} को फ़ॉलो करना न भूलें।", "अगला तथ्य जल्द • फ़ॉलो करें",
+     "The next fact is even better. Don't forget to follow {page}."),
+]
+
+PROMPT = """You are the head writer of "{page}", a Hindi Facebook page of science & technology facts.
+Write ONE original vertical Reel (about 40-52 seconds of narration) about the Wikipedia article below.
+Series: {series_label}.
+
+HARD RULES
+1. Use ONLY facts that are written in the article. Nothing from memory. No guesses, no exaggeration.
+   Every scene must carry "source_quotes": 1-3 phrases COPIED EXACTLY (character for character, in English)
+   from the article, 6-40 words each, that prove everything said in that scene.
+2. Language: simple, warm, spoken Hindi in Devanagari (like a friendly teacher). Common tech words may be
+   written in Devanagari (ट्रांजिस्टर, इंटरनेट). Write ALL numbers and years as digits (1947, 2300, 16).
+3. The hook must create real curiosity about something TRUE in the article. No clickbait, no "शॉकिंग",
+   no "यकीन नहीं होगा", no "100% सच", no fear, no false promise.
+4. Never ask people to comment / like / share / tag (Meta treats it as engagement bait).
+5. No religion, politics, violence, medical or money advice, no living person in a bad light.
+6. Every hook/scene also has "en": a natural English subtitle with exactly the same meaning as its narration
+   (shown at the bottom of the video).
+7. Narration word counts: hook 14-22 words; each scene 14-24 words; total of hook + scenes 85-115 words.
+8. {n_scenes} scenes, at least 3 DIFFERENT types, chosen from: stat, fact, compare, timeline, list.
+   Use "stat" only for a striking number, "compare" only when the article gives TWO numbers of the same kind,
+   "timeline" only for 3-4 dated events, "list" for 3 short points.
+9. On-screen text is SHORT (it is read in 2 seconds) and must match the narration.
+10. "image_post" is a SEPARATE Facebook photo post (an infographic) about the same article but from another
+   angle than the reel: 3 facts that are NOT simply the reel's lines (use other facts from the article when it has
+   them), each fact also backed by the article; its caption must not repeat the reel's description.
+11. "icon" must be one name from this list: {icons}
+
+OUTPUT: only JSON, exactly this shape:
+{{
+ "title": "Hindi title, max 60 characters",
+ "hook": {{"narration": "...", "en": "English subtitle", "lines": ["2 or 3 short headline lines, max 18 characters each"], "icon": "...",
+          "kicker": "very short tag, e.g. क्या आप जानते हैं?"}},
+ "scenes": [
+   {{"type": "stat", "narration": "...", "en": "...", "value": "digits only, e.g. 1947", "prefix": "", "suffix": "short Hindi words under the number",
+     "label": "one short line", "icon": "...", "source_quotes": ["..."]}},
+   {{"type": "fact", "narration": "...", "en": "...", "text": "the fact in max 90 characters", "icon": "...", "source_quotes": ["..."]}},
+   {{"type": "compare", "narration": "...", "en": "...", "title": "short", "unit": "",
+     "a": {{"label": "short", "value": "digits", "display": "optional short Hindi form like 16 अरब"}},
+     "b": {{"label": "short", "value": "digits", "display": ""}}, "source_quotes": ["..."]}},
+   {{"type": "timeline", "narration": "...", "en": "...", "title": "short", "points": [{{"year": "1947", "label": "max 30 characters"}}], "source_quotes": ["..."]}},
+   {{"type": "list", "narration": "...", "en": "...", "title": "short", "items": ["max 40 characters", "...", "..."], "source_quotes": ["..."]}}
+ ],
+ "outro": {{"question": "one genuine, thoughtful question about this topic (max 70 characters) - not 'comment karo'",
+            "question_en": "the same question in English"}},
+ "image_post": {{"headline": "Hindi, max 40 characters", "icon": "...",
+                "points": [{{"icon": "...", "text": "Hindi fact, max 70 characters"}}, {{"icon": "...", "text": "..."}}, {{"icon": "...", "text": "..."}}],
+                "source_quotes": ["exact English phrases from the article that prove the 3 points"],
+                "caption": "2-3 Hindi sentences for this photo post, different from the reel description"}},
+ "description": "2 short Hindi sentences for the Facebook caption (no hashtags here)",
+ "hashtags": ["3 to 5 relevant hashtags"]
+}}
+{extra}
+ARTICLE: {title}
+{text}
+"""
+
+CHECK_PROMPT = """You are a strict fact-checker for a Hindi science video. For each PART below, compare the Hindi
+narration and on-screen text with the English SOURCE quotes. Flag anything that is not supported by the quotes:
+an invented fact, a wrong number or year, an exaggeration ("सबसे", "पहला", "दुनिया का" without support), or a
+misleading hook, or an ENGLISH SUBTITLE whose meaning differs from the Hindi.
+Translation and simplification are fine; a changed meaning is not.
+The HOOK may only use facts found in any of the quotes.
+Answer only JSON: {{"ok": true/false, "problems": [{{"part": "...", "why": "..."}}]}}
+
+{parts}"""
+
+
+# ----------------------------------------------------------------------------- helpers
+DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKC", s or "")
+    s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    s = s.replace("–", "-").replace("—", "-").replace("\u00a0", " ")
+    s = re.sub(r"\[\d+\]", "", s)
+    s = re.sub(r"\s+", " ", s)
+    return s.strip().lower()
+
+
+NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def numbers(s):
+    out = set()
+    for m in NUM.findall((s or "").translate(DEV_DIGITS)):
+        m = m.replace(",", "").rstrip(".")
+        if m:
+            out.add(m)
+    return out
+
+
+def _num_supported(n, pool):
+    if n in pool:
+        return True
+    try:
+        v = float(n)
+    except ValueError:
+        return True
+    if v.is_integer() and 0 <= v <= 12:
+        return True                        # "three" in English vs 3 in Hindi
+    for p in pool:
+        try:
+            pv = float(p)
+        except ValueError:
+            continue
+        for k in (1e3, 1e5, 1e6, 1e7, 1e9, 1e12):
+            if abs(pv * k - v) < 1e-6 * max(1, v) or abs(v * k - pv) < 1e-6 * max(1, pv):
+                return True
+    return False
+
+
+def visible_text(sc):
+    parts = [sc.get(k, "") for k in ("text", "title", "label", "suffix", "prefix", "value")]
+    parts += sc.get("items", [])
+    for p in sc.get("points", []):
+        parts += [str(p.get("year", "")), p.get("label", "")]
+    for k in ("a", "b"):
+        if isinstance(sc.get(k), dict):
+            parts += [str(sc[k].get("value", "")), sc[k].get("label", ""), sc[k].get("display", "")]
+    return " ".join(str(p) for p in parts if p)
+
+
+# ----------------------------------------------------------------------------- validation
+def validate(sc_json, series_cfg, page):
+    """Clean the model's JSON. Returns (script, problems)."""
+    probs = []
+    s = sc_json
+    icons = set(icon_names())
+    fallback_icon = "light-bulb"
+    for key in ("title", "hook", "scenes", "outro"):
+        if key not in s:
+            return None, [f"missing {key}"]
+    h = s["hook"]
+    h["lines"] = [l.strip() for l in h.get("lines", []) if l.strip()][:3] or [s["title"][:18]]
+    h["kicker"] = (h.get("kicker") or "क्या आप जानते हैं?")[:24]
+    if h.get("icon") not in icons:
+        h["icon"] = fallback_icon
+    sc_out = []
+    for i, sc in enumerate(s["scenes"]):
+        t = sc.get("type")
+        if t not in TYPES:
+            probs.append(f"scene {i}: bad type {t}")
+            continue
+        if not sc.get("narration"):
+            probs.append(f"scene {i}: no narration")
+            continue
+        if sc.get("icon") not in icons:
+            sc["icon"] = fallback_icon
+        q = sc.get("source_quotes") or ([sc["source_quote"]] if sc.get("source_quote") else [])
+        sc["source_quotes"] = [x for x in q if isinstance(x, str) and x.strip()]
+        if t == "stat" and not sc.get("value"):
+            probs.append(f"scene {i}: stat without value")
+        if t == "compare":
+            from .motion.scenes import parse_number
+            a, b = sc.get("a") or {}, sc.get("b") or {}
+            if parse_number(a.get("value")) is None or parse_number(b.get("value")) is None:
+                probs.append(f"scene {i}: compare values must be numbers")
+        if t == "timeline":
+            pts = sc.get("points") or []
+            if not 2 <= len(pts) <= 4:
+                probs.append(f"scene {i}: timeline needs 2-4 points")
+        if t == "list":
+            sc["items"] = [x for x in sc.get("items", []) if x][:4]
+            if len(sc["items"]) < 2:
+                probs.append(f"scene {i}: list needs 3 items")
+        sc_out.append(sc)
+    s["scenes"] = sc_out
+    lo, hi = cfg()["script"]["scenes"]
+    if not lo <= len(sc_out) <= hi + 1:
+        probs.append(f"needs {lo}-{hi} scenes, got {len(sc_out)}")
+    if len({x["type"] for x in sc_out}) < 3:
+        probs.append("use at least 3 different scene types")
+    q = (s["outro"].get("question") or "").strip()
+    qe = (s["outro"].get("question_en") or "").strip()
+    narr, pill, en = random.choice(CTAS)
+    s["outro"] = {"question": q, "narration": f"{q} {narr.format(page=page)}".strip(), "cta": pill.format(page=page),
+                  "en": f"{qe} {en.format(page=page)}".strip()}
+    for part in [h] + sc_out:
+        if not (part.get("en") or "").strip():
+            probs.append("every hook/scene needs its English subtitle 'en'")
+            break
+    ip = s.get("image_post") or {}
+    pts = [p for p in ip.get("points", []) if isinstance(p, dict) and p.get("text")][:3]
+    for p in pts:
+        if p.get("icon") not in icons:
+            p["icon"] = fallback_icon
+    if ip.get("icon") not in icons:
+        ip["icon"] = h["icon"]
+    ip["points"] = pts
+    ip["source_quotes"] = [x for x in ip.get("source_quotes", []) if isinstance(x, str) and x.strip()]
+    s["image_post"] = ip
+    if len(pts) < 3 or not ip.get("headline"):
+        probs.append("image_post needs a headline and 3 points")
+    s["hashtags"] = [("#" + x.lstrip("#")).replace(" ", "") for x in s.get("hashtags", []) if x][: cfg()["publish"]["hashtags_max"]]
+    words = len(h.get("narration", "").split()) + sum(len(x["narration"].split()) for x in sc_out)
+    if words > 130:
+        probs.append(f"too long: {words} words (max 115)")
+    if words < 60:
+        probs.append(f"too short: {words} words (min 85)")
+    all_narr = " ".join([h.get("narration", "")] + [x["narration"] for x in sc_out])
+    if devanagari_ratio(all_narr) < 0.75:
+        probs.append("write the narration in Devanagari Hindi")
+    return s, probs
+
+
+def factcheck_code(script, article_text):
+    """Every quote must really be in the article; every number must come from the quotes."""
+    probs = []
+    art = norm(article_text)
+    all_nums = set()
+    for i, sc in enumerate(script["scenes"]):
+        if not sc["source_quotes"]:
+            probs.append(f"scene {i + 1}: no source_quotes")
+            continue
+        pool = set()
+        for q in sc["source_quotes"]:
+            nq = norm(q).strip(" .\"'")
+            if len(nq) < 15 or nq not in art:
+                probs.append(f"scene {i + 1}: quote not found in the article: \"{q[:90]}\"")
+            pool |= numbers(q)
+        all_nums |= pool
+        for n in numbers(sc["narration"] + " " + visible_text(sc)):
+            if not _num_supported(n, pool):
+                probs.append(f"scene {i + 1}: number {n} is not in its source quotes")
+    ip = script.get("image_post") or {}
+    ipool = set()
+    for q in ip.get("source_quotes", []):
+        if norm(q).strip(" .\"'") not in art:
+            probs.append(f"image_post: quote not found in the article: \"{q[:90]}\"")
+        ipool |= numbers(q)
+    for p in ip.get("points", []) + [{"text": ip.get("headline", "")}]:
+        for n in numbers(p.get("text", "")):
+            if not _num_supported(n, ipool | all_nums):
+                probs.append(f"image_post: number {n} is not in any source quote")
+    h = script["hook"]
+    for n in numbers(h["narration"] + " " + " ".join(h["lines"])):
+        if not _num_supported(n, all_nums):
+            probs.append(f"hook: number {n} is not in any source quote")
+    return probs
+
+
+def factcheck_ai(script):
+    parts = []
+    allq = []
+    for i, sc in enumerate(script["scenes"]):
+        allq += sc["source_quotes"]
+        parts.append(f"PART scene {i + 1}\nHINDI: {sc['narration']}\nENGLISH SUBTITLE: {sc.get('en', '')}\n"
+                     f"ON SCREEN: {visible_text(sc)}\nSOURCE: {' | '.join(sc['source_quotes'])}")
+    h = script["hook"]
+    parts.insert(0, f"PART hook\nHINDI: {h['narration']}\nENGLISH SUBTITLE: {h.get('en', '')}\n"
+                    f"ON SCREEN: {' / '.join(h['lines'])}\nSOURCE: {' | '.join(allq)}")
+    ip = script.get("image_post") or {}
+    if ip:
+        parts.append(f"PART image_post\nHINDI: {ip.get('headline', '')} / " + " / ".join(p['text'] for p in ip['points'])
+                     + f"\nSOURCE: {' | '.join(ip.get('source_quotes', []) + allq)}")
+    js = llm.ask_json(CHECK_PROMPT.format(parts="\n\n".join(parts)), temperature=0.1)
+    if js.get("ok") is True and not js.get("problems"):
+        return []
+    return [f"{p.get('part')}: {p.get('why')}" for p in js.get("problems", [])] or ([] if js.get("ok") else ["checker said not ok"])
+
+
+def write(article, series_key, page, extra_rules="", max_attempts=3):
+    """-> script dict (all checks passed) or raises ValueError."""
+    scfg = cfg()["series"][series_key]
+    lo, hi = cfg()["script"]["scenes"]
+    feedback = ""
+    for attempt in range(1, max_attempts + 1):
+        prompt = PROMPT.format(page=page, series_label=scfg["label"], n_scenes=f"{lo}-{hi}",
+                               icons=", ".join(icon_names()), title=article["title"],
+                               text=article["text"][:15000],
+                               extra=(extra_rules + ("\nFIX THESE PROBLEMS FROM YOUR LAST TRY:\n" + feedback if feedback else "")))
+        raw = llm.ask_json(prompt, temperature=0.85 if attempt == 1 else 0.6)
+        script, probs = validate(raw, scfg, page)
+        if script is None:
+            feedback = "; ".join(probs)
+            continue
+        probs += factcheck_code(script, article["text"])
+        ok, bad = safety.check_script(script)
+        if not ok:
+            probs.append("remove these words: " + ", ".join(bad))
+        if not probs:
+            ai = factcheck_ai(script)
+            probs += [f"fact-check: {p}" for p in ai]
+        if not probs:
+            log(f"  script OK (attempt {attempt})")
+            return script
+        log(f"  script attempt {attempt} rejected: {probs[:4]}")
+        feedback = "\n".join(f"- {p}" for p in probs[:12]) + "\nPrevious JSON:\n" + json.dumps(raw, ensure_ascii=False)[:4000]
+    raise ValueError(f"script failed checks: {probs[:5]}")

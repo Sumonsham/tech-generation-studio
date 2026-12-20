@@ -1,0 +1,90 @@
+# Tech Generation Studio — সব সেটিংস এখানে
+page_name: "Tech Generation"
+language: "hi"
+
+# প্রতি রানে কয়টা ভিডিও (দিনে ২ রান = ২টা ভিডিও)। বেশি দিলে Meta "mass-produced" ধরতে পারে, ২-এর বেশি না দেওয়াই ভালো।
+videos_per_run: 1
+
+# সপ্তাহের পরিকল্পনা: [সকালের রান, সন্ধ্যার রান]  (IST)
+weekly_plan:
+  mon: [tech, science]
+  tue: [space, inventions]
+  wed: [tech, engineering]
+  thu: [science, nature]
+  fri: [inventions, space]
+  sat: [engineering, tech]
+  sun: [nature, science]
+
+series:
+  tech:
+    label: "टेक की दुनिया"
+    accent_icon: "💻"
+    categories: ["Computer hardware", "History of computing", "Internet", "Consumer electronics", "Telecommunications", "Video game hardware", "Semiconductor devices", "Computer storage media", "Mobile phones", "Artificial intelligence"]
+    seeds: ["Transistor", "Integrated circuit", "ENIAC", "ARPANET", "Hard disk drive", "Floppy disk", "QR code", "Barcode", "Lithium-ion battery", "Touchscreen", "Global Positioning System", "Wi-Fi", "Bluetooth", "Optical fiber", "Compact disc", "USB", "Microprocessor", "Liquid-crystal display", "Undersea cable", "Computer mouse", "Email", "World Wide Web", "Smartphone", "Pixel", "Captcha", "Emoji", "Solid-state drive", "Quantum computing", "Data center", "Supercomputer"]
+  science:
+    label: "विज्ञान के कमाल"
+    accent_icon: "🔬"
+    categories: ["Physical phenomena", "Chemical elements", "Optical phenomena", "Materials", "Electromagnetism"]
+    seeds: ["Lightning", "Rainbow", "Graphene", "Superconductivity", "Aerogel", "Diamond", "Speed of light", "Sound barrier", "Magnet", "Laser", "Glass", "Helium", "Gold", "Absolute zero", "Static electricity", "Echo", "Microwave", "Photosynthesis", "Tardigrade", "Bioluminescence"]
+  space:
+    label: "अंतरिक्ष की बातें"
+    accent_icon: "🚀"
+    categories: ["Planets of the Solar System", "Space probes", "Space telescopes", "Moons", "Rocketry", "Human spaceflight"]
+    seeds: ["International Space Station", "Voyager 1", "Hubble Space Telescope", "James Webb Space Telescope", "Olympus Mons", "Great Red Spot", "Saturn's rings", "Chandrayaan-3", "Mangalyaan", "Apollo 11", "Sputnik 1", "Neutron star", "Black hole", "Halley's Comet", "Asteroid belt", "Pluto", "Europa (moon)", "Titan (moon)", "Venus", "Sun"]
+  inventions:
+    label: "आविष्कार की कहानी"
+    accent_icon: "💡"
+    categories: ["20th-century inventions", "19th-century inventions", "Indian inventions", "Chinese inventions"]
+    seeds: ["Telephone", "Incandescent light bulb", "Printing press", "Radio", "Television", "Refrigerator", "Microwave oven", "Bicycle", "Zipper", "Velcro", "Post-it Note", "Paper", "Compass", "Photography", "Airplane", "Steam engine", "Battery (electricity)", "Elevator", "Air conditioning"]
+  engineering:
+    label: "इंजीनियरिंग के चमत्कार"
+    accent_icon: "🏗️"
+    categories: ["Bridges", "Skyscrapers", "Tunnels", "Dams", "High-speed rail", "Canals"]
+    seeds: ["Burj Khalifa", "Chenab Rail Bridge", "Atal Tunnel", "Panama Canal", "Suez Canal", "Channel Tunnel", "Three Gorges Dam", "Statue of Unity", "Golden Gate Bridge", "Shinkansen", "Maglev", "Large Hadron Collider", "Eiffel Tower", "Bandra–Worli Sea Link", "Gotthard Base Tunnel", "Akashi Kaikyō Bridge", "Hoover Dam", "Delhi Metro", "Pamban Bridge", "Bhakra Dam"]
+  nature:
+    label: "प्रकृति के राज़"
+    accent_icon: "🌿"
+    categories: ["Extremophiles", "Animal communication", "Migratory birds", "Deep sea fish", "Bioluminescent organisms"]
+    seeds: ["Octopus", "Honey bee", "Blue whale", "Cheetah", "Arctic tern", "Mantis shrimp", "Axolotl", "Hummingbird", "Electric eel", "Bamboo", "Banyan", "Monarch butterfly", "Bat", "Dolphin", "Coral reef", "Venus flytrap", "Peacock", "Elephant", "Owl", "Ant"]
+
+topics:
+  min_article_chars: 6000      # ছোট/দুর্বল আর্টিকেল বাদ
+  wiki_lang: "en"              # তথ্যের সূত্র: English Wikipedia (বেশি নির্ভরযোগ্য ও বিস্তারিত)
+
+script:
+  target_seconds: [35, 55]
+  max_seconds: 58
+  min_seconds: 25
+  scenes: [4, 5]               # হুক + আউটরো বাদে
+  models_gemini: ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"]
+  models_groq: ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]
+
+voice:
+  name: "hi-IN-MadhurNeural"   # পুরুষ কণ্ঠ; নারী কণ্ঠ চাইলে hi-IN-SwaraNeural
+  rate: "+8%"
+  pitch: "+0Hz"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  crf: 20
+  music_volume: 0.16
+
+publish:
+  facebook: true
+  graph_api_version: "v25.0"
+  ai_voice_note: true          # বর্ণনায় "AI आवाज़" লেখা — সৎ ও Meta-র নিয়মের সাথে মেলে
+  hashtags_max: 5
+
+# ট্রেন্ডিং: Google Trends (India) + Wikipedia-র সবচেয়ে বেশি দেখা আর্টিকেল থেকে নিরাপদ টপিক আগে বাছাই হয়
+trending:
+  enabled: true
+  geo: "IN"
+  wiki_top_n: 200
+
+# একই ভিডিও Story-তেও যায়; আর ভিডিওর তথ্য থেকে একটা আলাদা ইনফোগ্রাফিক ছবি-পোস্ট কয়েক ঘণ্টা পরে যায় (শুধু auto মোডে)
+extras:
+  story: true
+  image_post: true
+  image_post_delay_hours: 3

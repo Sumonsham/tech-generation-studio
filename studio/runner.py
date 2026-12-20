@@ -1,0 +1,218 @@
+"""The director: topic -> script -> fact-checks -> voice -> motion graphics -> gates -> Facebook."""
+import argparse
+import datetime as dt
+import json
+import os
+import random
+import shutil
+import sys
+import traceback
+
+from PIL import Image
+
+from . import dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
+from .motion.assets import icon_names, raqm_ok
+from .motion.poster import make_poster
+from .motion.render import Renderer
+from .util import FONTS, OUT, GateFail, cfg, env, log, slug
+
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def now_ist():
+    return dt.datetime.now(IST)
+
+
+def pick_series(slot=None):
+    forced = env("SERIES")
+    if forced:
+        return forced
+    n = now_ist()
+    slot = slot or ("morning" if n.hour < 14 else "evening")
+    plan = cfg()["weekly_plan"][DAYS[n.weekday()]]
+    return plan[0] if slot == "morning" else plan[-1]
+
+
+def summary(md):
+    p = os.environ.get("GITHUB_STEP_SUMMARY")
+    if p:
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(md + "\n")
+
+
+def make_video(article, scr, series_key, work, is_mock):
+    c = cfg()
+    meta = {"seed": random.randint(1, 10 ** 9), "series": series_key, "page_name": c["page_name"],
+            "series_label": c["series"][series_key]["label"], "title": scr["title"]}
+    ep, parts = timeline.build(scr, work, meta, mock=is_mock)
+    if ep["duration"] > c["script"]["max_seconds"] and not is_mock:
+        log(f"  {ep['duration']:.1f}s is long -> faster voice")
+        ep, parts = timeline.build(scr, work, meta, mock=is_mock, rate="+18%")
+    if ep["duration"] > c["script"]["max_seconds"] + 3:
+        raise GateFail(f"too long even with a faster voice ({ep['duration']:.1f}s)")
+    if ep["duration"] < c["script"]["min_seconds"]:
+        raise GateFail(f"too short ({ep['duration']:.1f}s)")
+    wav = work / "mix.wav"
+    music.mix(ep, parts, wav, c["video"]["music_volume"], seed=meta["seed"])
+    r = Renderer(ep, fps=c["video"]["fps"])
+    video = work / "video.mp4"
+    r.render(wav, video, crf=c["video"]["crf"])
+    png = work / "cover.png"
+    r.still(0.6, str(png))
+    Image.open(png).convert("RGB").save(work / "cover.jpg", quality=92)
+    png.unlink()
+    if scr.get("image_post", {}).get("points"):
+        make_poster(scr["image_post"], ep, article["title"], work / "image_post.jpg", seed=meta["seed"] + 1)
+    return ep, video, r.look.describe()
+
+
+def produce_one(series_key, mode, is_mock):
+    stamp = now_ist().strftime("%Y%m%d-%H%M")
+    page = cfg()["page_name"]
+    if is_mock:
+        articles = iter([dict(mock.ARTICLE, series=series_key)])
+    else:
+        articles = topics.pick(series_key, dedupe.used_titles(), seed=None)
+    last_err = None
+    for article in articles:
+        series_key = article.get("series", series_key)
+        work = OUT / f"{stamp}-{slug(article['title'])}"
+        work.mkdir(parents=True, exist_ok=True)
+        try:
+            if is_mock:
+                scr, probs = scriptmod.validate(json.loads(json.dumps(mock.SCRIPT)), cfg()["series"][series_key], page)
+                probs += scriptmod.factcheck_code(scr, article["text"])
+                if probs:
+                    raise GateFail(f"mock script problems: {probs}")
+            else:
+                scr = scriptmod.write(article, series_key, page)
+                why = dedupe.hook_problem(scr["hook"]["narration"])
+                if why:
+                    log(f"  {why} -> new hook")
+                    scr = scriptmod.write(article, series_key, page,
+                                          extra_rules="Write a completely different hook from: " + scr["hook"]["narration"])
+                    if dedupe.hook_problem(scr["hook"]["narration"]):
+                        raise GateFail("hook still repeats an old video")
+            (work / "script.json").write_text(json.dumps(scr, ensure_ascii=False, indent=2), encoding="utf-8")
+            ep, video, look = make_video(article, scr, series_key, work, is_mock)
+            report = gates.run(video, ep, scr, mock=is_mock)
+            log(f"  gates passed: {report}")
+            desc = publish_facebook.caption(scr, article)
+            (work / "caption.txt").write_text(desc, encoding="utf-8")
+            (work / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+            (work / "image_caption.txt").write_text(publish_facebook.photo_caption(scr, article), encoding="utf-8")
+            fb_id = story_id = photo_id = None
+            if mode in ("draft", "auto") and cfg()["publish"]["facebook"] and not is_mock:
+                fb_id = publish_facebook.upload_reel(video, desc, "DRAFT" if mode == "draft" else "PUBLISHED")
+            if mode == "auto" and not is_mock:
+                x = cfg().get("extras", {})
+                if x.get("story", True):
+                    try:
+                        story_id = publish_facebook.upload_story(video)
+                    except Exception as e:
+                        log(f"  story failed (the reel is fine): {e}")
+                img = work / "image_post.jpg"
+                if x.get("image_post", True) and img.exists():
+                    try:
+                        when = now_ist() + dt.timedelta(hours=float(x.get("image_post_delay_hours", 3)))
+                        photo_id = publish_facebook.upload_photo(img, publish_facebook.photo_caption(scr, article), when)
+                    except Exception as e:
+                        log(f"  photo post failed (the reel is fine): {e}")
+            if not is_mock:
+                dedupe.add({"date": now_ist().isoformat(timespec="minutes"), "topic": article["title"],
+                            "url": article["url"], "series": series_key, "title": scr["title"],
+                            "hook": scr["hook"]["narration"], "duration": report["duration"], "look": look,
+                            "mode": mode, "facebook_id": fb_id, "story_id": story_id, "photo_id": photo_id,
+                            "trending": bool(article.get("trending"))})
+            summary(f"### ✅ {scr['title']}\n- topic: [{article['title']}]({article['url']})\n- series: {series_key}"
+                    f" · {report['duration']}s · look {look} · trending: {bool(article.get('trending'))}\n"
+                    f"- mode: **{mode}** · reel `{fb_id}` · story `{story_id}` · photo `{photo_id}`\n\n```\n{desc}\n```")
+            log(f"DONE -> {video}")
+            return video
+        except (GateFail, ValueError) as e:
+            last_err = e
+            log(f"  ✗ {article['title']}: {e} -> next topic")
+            summary(f"- ✗ {article['title']}: {e}")
+            continue
+    raise SystemExit(f"no video could pass all checks this run (last problem: {last_err})")
+
+
+def cmd_run(a):
+    mode = (a.mode or env("PUBLISH_MODE") or "draft").lower()
+    if mode not in ("draft", "auto", "none"):
+        raise SystemExit(f"unknown mode {mode}")
+    if not raqm_ok():
+        raise SystemExit("Pillow has no RAQM support: Hindi text would be drawn wrongly. Install libraqm / libfribidi.")
+    series_key = a.series or pick_series(a.slot)
+    if series_key not in cfg()["series"]:
+        raise SystemExit(f"unknown series {series_key}")
+    log(f"series={series_key} mode={mode} mock={a.mock}")
+    for i in range(int(cfg().get("videos_per_run", 1))):
+        produce_one(series_key, mode if not a.mock else "none", a.mock)
+
+
+def cmd_check(a):
+    ok = True
+
+    def line(good, text):
+        nonlocal ok
+        ok &= bool(good)
+        print(("✅ " if good else "❌ ") + text)
+
+    line(raqm_ok(), "Pillow RAQM (Hindi shaping)")
+    line(all((FONTS / f).exists() for f in ("Mukta-ExtraBold.ttf", "Poppins-Black.ttf")), "fonts")
+    line(len(icon_names()) > 100, f"icons: {len(icon_names())}")
+    line(shutil.which("ffmpeg") is not None, "ffmpeg")
+    line(bool(env("GEMINI_API_KEY") or env("GROQ_API_KEY")), "GEMINI_API_KEY / GROQ_API_KEY")
+    if env("FB_PAGE_TOKEN"):
+        good, msg = publish_facebook.check_token()
+        line(good, f"Facebook: {msg}")
+    else:
+        line(False, "FB_PAGE_ID / FB_PAGE_TOKEN not set")
+    try:
+        a_ = topics.fetch("Transistor")
+        line(a_ and len(a_["text"]) > 5000, "Wikipedia reachable")
+    except Exception as e:
+        line(False, f"Wikipedia: {e}")
+    try:
+        from . import trending
+        top = trending.wiki_top("en", 1, 50)
+        line(len(top) > 10, f"Wikipedia most-viewed list: {len(top)} (e.g. {', '.join(t for t, _ in top[:5])})")
+    except Exception as e:
+        line(False, f"Wikipedia most-viewed: {e}")
+    try:
+        from . import trending
+        g = trending.google_trends(cfg().get("trending", {}).get("geo", "IN"))
+        line(len(g) > 0, f"Google Trends India: {len(g)} (e.g. {', '.join(t for t, _ in g[:5])})")
+    except Exception as e:
+        line(False, f"Google Trends: {e}")
+    try:
+        import tempfile
+        from .tts import speak
+        d = tempfile.mkdtemp()
+        wav, dur, words = speak("नमस्ते दोस्तों, आज हम एक कमाल का तथ्य जानेंगे।", d, "voicetest")
+        line(dur > 1 and len(words) >= 5, f"Hindi male voice ({cfg()['voice']['name']}): {dur:.1f}s, {len(words)} word timings")
+    except Exception as e:
+        line(False, f"voice: {e}")
+    print("series today:", pick_series("morning"), "/", pick_series("evening"))
+    sys.exit(0 if ok else 1)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="studio")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--mock", action="store_true", help="no keys / network: sample script, silent voice")
+    r.add_argument("--mode", choices=["draft", "auto", "none"])
+    r.add_argument("--series")
+    r.add_argument("--slot", choices=["morning", "evening"])
+    sub.add_parser("check")
+    a = p.parse_args(argv)
+    try:
+        {"run": cmd_run, "check": cmd_check}[a.cmd](a)
+    except SystemExit:
+        raise
+    except Exception:
+        traceback.print_exc()
+        raise SystemExit(1)
