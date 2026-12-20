@@ -78,8 +78,10 @@ inventions, engineering and nature. Below are the topics people are searching fo
 Pick up to 8 topics that would make a great, SAFE fact video: things, places, discoveries, technologies, missions,
 animals, natural phenomena, historic inventions, big structures, events in science/space/tech; CRICKET (tournaments,
 grounds, rules, records, a great player's career records) as series "cricket"; FILMS (a film, its making,
-box office, visual effects, awards, a famous actor's film records) as series "cinema".
-NEVER pick: gossip or a celebrity's private life, a controversy / scandal / court case / match-fixing, a TV show or
+box office, visual effects, awards, a famous actor's film records) as series "cinema"; HISTORY (ancient
+civilisations, monuments, old science, heritage sites) as "history"; GEOGRAPHY (rivers, mountains, oceans, islands,
+deserts, weather records, places) as "geography"; any other safe general-knowledge topic as "gk".
+NEVER pick: wars, battles, invasions, partition, freedom-struggle politics, disputed borders, gossip or a celebrity's private life, a controversy / scandal / court case / match-fixing, a TV show or
 song, a politician/party/election, religion, a crime, war, accident, disaster, death or any tragedy, a disease or
 medicine, betting/fantasy-sports/crypto/stock tips, adult content, piracy / torrent / shadow-library / hacking sites, government ID or
 schemes, a company or app as a brand (Google, YouTube, Hotstar...) unless it is a technology itself, or anything

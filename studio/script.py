@@ -42,6 +42,8 @@ HARD RULES
    Sports / films: only records, history, numbers and making-of facts; write records "as of" the year the article
    gives; never a person's private life, rumours or controversies; no spoilers; never quote film dialogues or song
    lyrics; no betting or fantasy-team tips.
+   History / geography: culture, science, architecture, nature and records only - never wars, battles, invasions,
+   religion-vs-religion, caste, partition, colonial atrocities or disputed borders; describe places neutrally.
 6. Every hook/scene also has "en": a natural English subtitle and "bn": a natural Bengali (বাংলা) subtitle, both
    with exactly the same meaning as its narration (shown at the bottom of the video). Use 0-9 digits everywhere.
 7. Narration word counts: hook 14-22 words; each scene 14-24 words; total of hook + scenes 85-115 words.

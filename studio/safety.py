@@ -17,6 +17,9 @@ TOPIC_BLOCK = [
     "shadow librar", "copyright infringement", "warez", "darknet", "dark web", "hacking", "hacker", "malware",
     "surveillance", "national identification", "identity document", "government programmes", "government schemes",
     "censorship", "lawsuit", "legal cases", "streaming service", "video on demand", "betting", "lottery",
+    "battles", "wars involving", "wars of", "invasion", "conquest", "partition of", "colonial", "independence movement",
+    "freedom fighters", "revolution", "rebellion", "disputed", "territorial dispute", "border dispute", "insurgen",
+    "kashmir conflict", "occupied", "separatis", "genocid", "slavery", "holocaust", "famine",
 ]
 
 # words in the Hindi script / title / description that must not appear

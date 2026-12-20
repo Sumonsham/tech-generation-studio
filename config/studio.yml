@@ -10,11 +10,12 @@ videos_per_run: 1
 weekly_plan:
   mon: [tech, science]
   tue: [space, cinema]
-  wed: [tech, engineering]
-  thu: [science, cricket]
-  fri: [inventions, space]
-  sat: [engineering, cinema]
-  sun: [nature, cricket]
+  wed: [history, engineering]
+  thu: [geography, cricket]
+  fri: [inventions, tech]
+  sat: [nature, cinema]
+  sun: [history, cricket]
+# "gk" (सामान्य ज्ञान) তালিকায় নেই — ট্রেন্ডিং-এ অন্য কোনো সিরিজে না মেলা নিরাপদ টপিক এলে সেটা এতে যায়
 
 series:
   tech:
@@ -54,6 +55,23 @@ series:
     people_ok: true            # ফিল্ম/অভিনেতার রেকর্ড, বানানোর গল্প চলবে; গসিপ, বিতর্ক, স্পয়লার, সংলাপ/গান কখনো নয়
     categories: ["Indian films by year", "Films that won the Best Visual Effects Academy Award", "Highest-grossing films", "Film formats", "Film production"]
     seeds: ["Raja Harishchandra", "Mughal-e-Azam", "Sholay", "Pather Panchali", "Lagaan", "Dangal (film)", "Baahubali 2: The Conclusion", "RRR (film)", "Dadasaheb Phalke Award", "National Film Awards", "Bollywood", "Cinema of India", "Avatar (2009 film)", "Titanic (1997 film)", "Jurassic Park (film)", "Visual effects", "Motion capture", "IMAX", "Dolby Atmos", "Green screen", "Animation", "Toy Story", "Oscars", "Satyajit Ray"]
+  history:
+    label: "इतिहास के पन्ने"
+    accent_icon: "🏛️"
+    people_ok: true            # ঐতিহাসিক ব্যক্তি/রাজবংশের স্থাপত্য, আবিষ্কার, সংস্কৃতি; যুদ্ধ, দাঙ্গা, ধর্মীয় বিভাজন, রাজনীতি কখনো নয়
+    categories: ["Ancient astronomy", "Ancient Indian architecture", "World Heritage Sites in India", "Ancient inventions", "History of science", "Archaeological sites", "Ancient Egyptian architecture"]
+    seeds: ["Indus Valley Civilisation", "Mohenjo-daro", "Dholavira", "Lothal", "Nalanda mahavihara", "Jantar Mantar, Jaipur", "Iron pillar of Delhi", "Konark Sun Temple", "Taj Mahal", "Qutb Minar", "Hampi", "Great Pyramid of Giza", "Great Wall of China", "Machu Picchu", "Colosseum", "Stonehenge", "Silk Road", "Rosetta Stone", "Aryabhata", "Indian numerals", "Zero", "Sushruta Samhita", "Library of Alexandria", "Antikythera mechanism", "Terracotta Army"]
+  geography:
+    label: "भूगोल के अजूबे"
+    accent_icon: "🌍"
+    categories: ["Rivers of India", "Mountains of the Himalayas", "Deserts", "Islands of India", "Waterfalls of India", "Lakes of India", "Natural arches", "Volcanoes"]
+    seeds: ["Mount Everest", "Ganges", "Brahmaputra River", "Thar Desert", "Sundarbans", "Andaman and Nicobar Islands", "Lakshadweep", "Western Ghats", "Mawsynram", "Cherrapunji", "Majuli", "Loktak Lake", "Dudhsagar Falls", "Chilika Lake", "Rann of Kutch", "Sahara", "Amazon River", "Mariana Trench", "Dead Sea", "Antarctica", "Pacific Ocean", "Great Barrier Reef", "Angel Falls", "Tropic of Cancer", "Equator"]
+  gk:
+    label: "सामान्य ज्ञान"
+    accent_icon: "🧠"
+    people_ok: true
+    categories: ["Olympic sports", "Board games", "Postal systems", "Rail transport in India", "Calendars"]
+    seeds: ["Indian Railways", "Olympic Games", "Chess", "Postage stamp", "Time zone", "Gregorian calendar", "Indian Standard Time", "Kabaddi", "Lighthouse", "Braille", "Morse code", "Origami", "Kite flying", "Paper money", "Traffic light"]
   nature:
     label: "प्रकृति के राज़"
     accent_icon: "🌿"

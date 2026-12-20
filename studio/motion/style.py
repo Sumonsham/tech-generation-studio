@@ -26,6 +26,9 @@ SERIES_PALETTES = {
     "engineering": ["ocean", "solar", "royal", "lime"],
     "nature": ["emerald", "lime", "ocean", "solar"],
     "cricket": ["emerald", "royal", "ocean", "solar"],
+    "history": ["royal", "solar", "ruby", "violet"],
+    "geography": ["ocean", "emerald", "lime", "neon_cyan"],
+    "gk": ["neon_cyan", "violet", "royal", "ocean"],
     "cinema": ["ruby", "royal", "violet", "solar"],
 }
 MOTIFS = ["grid", "dots", "circuit", "hex", "rings"]
