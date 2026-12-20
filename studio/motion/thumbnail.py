@@ -115,13 +115,13 @@ def make_cover(script, ep, out_jpg, seed=1):
     ctx.rectangle(0, 1050, W, 600)
     ctx.fill()
     hk = script["hook"]
-    paint(ctx, sticker(hk.get("icon", "light-bulb"), 560), W / 2 - 30, 760, rot=-0.08)
+    paint(ctx, sticker(hk.get("icon", "light-bulb"), 540), W / 2 - 30, 730, rot=-0.08)
     # number badge from the strongest stat
     stat = next((s for s in script["scenes"] if s["type"] == "stat" and len(str(s.get("value", ""))) <= 5), None)
     if stat:
         _badge(ctx, look, str(stat["value"]), W - 230, 470)
     lines = (script.get("thumb_text") or hk.get("lines") or [script["title"]])[:2]
-    y = 1170
+    y = 1090
     for i, line in enumerate(lines):
         last = i == len(lines) - 1 and len(lines) > 1
         if last:
@@ -138,7 +138,11 @@ def make_cover(script, ep, out_jpg, seed=1):
             s = text_surf(line, "black", 150, "#FFFFFF", max_w=980, max_lines=1, stroke=12, stroke_color="#000000")
             paint(ctx, s, W / 2, y + s.h / 2)
         y += s.h - 70
-    _arrow(ctx, 210, 1160, 330, 900, bend=-150)
+    en = (script.get("thumb_text_en") or "").upper()
+    if en:
+        es = text_surf(en, "num", 70, "#FFFFFF", max_w=980, max_lines=1, stroke=9, stroke_color="#000000")
+        paint(ctx, es, W / 2, y + es.h / 2 + 40)
+    _arrow(ctx, 200, 1080, 320, 860, bend=-150)
     tag = text_surf({"tech": "TECH FACT", "science": "SCIENCE", "space": "SPACE", "inventions": "INVENTION",
                      "engineering": "ENGINEERING", "nature": "NATURE"}.get(ep.get("series"), "FACT"),
                     "latin", 46, P["ink"], max_w=600, max_lines=1, shadow=False)
@@ -147,7 +151,7 @@ def make_cover(script, ep, out_jpg, seed=1):
     ctx.fill()
     paint(ctx, tag, W / 2, 342)
     br = text_surf("Tech Generation", "latin", 44, "#FFFFFF", max_w=600, max_lines=1)
-    paint(ctx, br, W / 2, 1800, alpha=0.9)
+    paint(ctx, br, W / 2, 235, alpha=0.9)
     surf.flush()
     png = str(out_jpg) + ".png"
     surf.write_to_png(png)

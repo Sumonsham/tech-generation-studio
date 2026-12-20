@@ -1,5 +1,6 @@
 # Tech Generation Studio — সব সেটিংস এখানে
 page_name: "Tech Generation"
+page_name_hi: "टेक जनरेशन"      # কণ্ঠে পেজের নাম এভাবেই বলা হয় (শুধু হিন্দি উচ্চারণ)
 language: "hi"
 
 # প্রতি রানে কয়টা ভিডিও (দিনে ২ রান = ২টা ভিডিও)। বেশি দিলে Meta "mass-produced" ধরতে পারে, ২-এর বেশি না দেওয়াই ভালো।

@@ -69,7 +69,7 @@ def script_text(script):
         for k in ("a", "b"):
             if isinstance(sc.get(k), dict):
                 parts.append(sc[k].get("label", ""))
-    parts += [script["outro"].get("question", ""), " ".join(script.get("thumb_text", []))]
+    parts += [script["outro"].get("question", ""), " ".join(script.get("thumb_text", [])), script.get("thumb_text_en", "")]
     ip = script.get("image_post") or {}
     parts += [ip.get("headline", ""), ip.get("caption", "")] + [p.get("text", "") for p in ip.get("points", [])]
     parts += [script["hook"].get("en", "")] + [sc.get("en", "") for sc in script["scenes"]]

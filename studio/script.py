@@ -31,8 +31,9 @@ HARD RULES
    from the article, 6-40 words each, that prove everything said in that scene. Never shorten a quote with
    "..." and never change a word. Every number or year you write must appear in that scene's quotes.
    Never use superlatives ("सबसे", "दुनिया का/में", "पहला", "इकलौता") unless a quote says exactly that.
-2. Language: simple, warm, spoken Hindi in Devanagari (like a friendly teacher). Common tech words may be
-   written in Devanagari (ट्रांजिस्टर, इंटरनेट). Write ALL numbers and years as digits (1947, 2300, 16).
+2. Language: simple, warm, spoken Hindi (like a friendly teacher). The narration is read aloud ONLY in Hindi,
+   so write EVERY narration word in Devanagari - also English names and tech words (ट्रांजिस्टर, इंटरनेट,
+   एप्पल एम1, नासा). No Latin letters in any "narration". Write ALL numbers and years as digits (1947, 2300, 16).
 3. The hook must create real curiosity about something TRUE in the article. No clickbait, no "शॉकिंग",
    no "यकीन नहीं होगा", no "100% सच", no fear, no false promise.
 4. Never ask people to comment / like / share / tag (Meta treats it as engagement bait).
@@ -49,6 +50,7 @@ HARD RULES
    them), each fact also backed by the article; its caption must not repeat the reel's description.
 11. "thumb_text": 2 very short Hindi lines for the cover image (max 12 characters each, the 2nd is the
    punchline), creating curiosity about a TRUE fact of the video, like a top YouTube thumbnail.
+   "thumb_text_en": the same idea as one short English line for the cover (max 26 characters).
 12. "icon" must be one name from this list: {icons}
 
 OUTPUT: only JSON, exactly this shape:
@@ -73,6 +75,7 @@ OUTPUT: only JSON, exactly this shape:
                 "source_quotes": ["exact English phrases from the article that prove the 3 points"],
                 "caption": "2-3 Hindi sentences for this photo post, different from the reel description"}},
  "thumb_text": ["line 1", "line 2"],
+ "thumb_text_en": "short English line",
  "description": "2 short Hindi sentences for the Facebook caption (no hashtags here)",
  "hashtags": ["3 to 5 relevant hashtags"]
 }}
@@ -201,7 +204,8 @@ def validate(sc_json, series_cfg, page):
     q = (s["outro"].get("question") or "").strip()
     qe = (s["outro"].get("question_en") or "").strip()
     narr, pill, en = random.choice(CTAS)
-    s["outro"] = {"question": q, "narration": f"{q} {narr.format(page=page)}".strip(), "cta": pill.format(page=page),
+    page_hi = cfg().get("page_name_hi") or page
+    s["outro"] = {"question": q, "narration": f"{q} {narr.format(page=page_hi)}".strip(), "cta": pill.format(page=page),
                   "en": f"{qe} {en.format(page=page)}".strip()}
     for part in [h] + sc_out:
         if not (part.get("en") or "").strip():
@@ -221,6 +225,10 @@ def validate(sc_json, series_cfg, page):
         probs.append("image_post needs a headline and 3 points")
     s["thumb_text"] = [x.strip()[:16] for x in (s.get("thumb_text") or []) if isinstance(x, str) and x.strip()][:2] \
         or h["lines"][:2]
+    en = (s.get("thumb_text_en") or "").strip()
+    if not en or len(en) > 30:
+        en = " ".join((h.get("en") or "").split()[:4]).rstrip(",.") if not en else en[:30].rsplit(" ", 1)[0]
+    s["thumb_text_en"] = en
     s["hashtags"] = [("#" + x.lstrip("#")).replace(" ", "") for x in s.get("hashtags", []) if x][: cfg()["publish"]["hashtags_max"]]
     words = len(h.get("narration", "").split()) + sum(len(x["narration"].split()) for x in sc_out)
     if words > 130:
@@ -336,3 +344,34 @@ def write(article, series_key, page, extra_rules="", max_attempts=3):
         log(f"  script attempt {attempt} rejected: {probs[:4]}")
         feedback = "\n".join(f"- {p}" for p in probs[:12]) + "\nPrevious JSON:\n" + json.dumps(raw, ensure_ascii=False)[:4000]
     raise ValueError(f"script failed checks: {probs[:5]}")
+
+
+TRANSLIT = """These words appear inside Hindi narration that will be read aloud by a Hindi voice. Write each one in
+Devanagari exactly as an Indian Hindi speaker says it (brand / English words the Indian way, letters as Hindi
+letter names, e.g. "MOSFET" -> "मॉसफेट", "Apple" -> "एप्पल", "M1" -> "एम1", "NASA" -> "नासा", "Wi-Fi" -> "वाई-फ़ाई").
+Keep digits as digits. Answer only JSON: {{"map": {{"word": "देवनागरी"}}}}
+WORDS: {words}"""
+
+LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9'’\-\.]*")
+
+
+def hindi_only(script):
+    """The voice speaks only Hindi: any Latin word left in a narration is written in Devanagari first."""
+    parts = [script["hook"]] + script["scenes"] + [script["outro"]]
+    words = sorted({w.rstrip(".") for p in parts for w in LATIN_WORD.findall(p.get("narration", ""))})
+    if not words:
+        return script
+    try:
+        mp = llm.ask_json(TRANSLIT.format(words=", ".join(words)), temperature=0.1).get("map", {})
+    except Exception as e:
+        log(f"  transliteration skipped: {e}")
+        return script
+    for p in parts:
+        t = p.get("narration", "")
+        for w in sorted(words, key=len, reverse=True):
+            d = mp.get(w)
+            if d and not LATIN_WORD.search(d):
+                t = re.sub(r"(?<![A-Za-z])" + re.escape(w) + r"(?![A-Za-z])", d, t)
+        p["narration"] = t
+    log(f"  Hindi-only voice: {len(words)} English words written in Devanagari")
+    return script

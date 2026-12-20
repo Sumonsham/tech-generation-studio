@@ -97,10 +97,11 @@ def speak(text, out_dir, name, mock=False, rate=None, gtts_only=False):
 
 
 # ---------------------------------------------------------------------------- Gemini TTS (Indian male narrator)
-GEMINI_STYLE = ("Read the following in Hindi, as a warm, confident Indian male documentary narrator (like a popular "
-                "Indian science YouTuber): natural Indian Hindi accent, clear pronunciation, lively but not shouting, "
-                "steady pace. Read numbers naturally in Hindi. Leave a clear pause of about one second between "
-                "paragraphs. Do not add any words.\n\n")
+GEMINI_STYLE = ("Speak ONLY in Hindi. Read the following as a warm, confident Indian male documentary narrator (like a "
+                "popular Indian science YouTuber): natural Indian Hindi accent and pronunciation for every word, "
+                "never switch to an English accent, read all numbers and years in Hindi words, lively but not "
+                "shouting, steady pace. Leave a clear pause of about one second between paragraphs. Do not add, "
+                "skip or translate any words.\n\n")
 
 
 class VoiceError(Exception):

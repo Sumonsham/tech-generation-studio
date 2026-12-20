@@ -116,6 +116,7 @@ def produce_one(series_key, mode, is_mock):
             if not is_mock:
                 from .trending import LAST_TERMS
                 scr = seo.optimise(scr, article, LAST_TERMS)
+                scr = scriptmod.hindi_only(scr)
             (work / "script.json").write_text(json.dumps(scr, ensure_ascii=False, indent=2), encoding="utf-8")
             ep, video, look = make_video(article, scr, series_key, work, is_mock)
             report = gates.run(video, ep, scr, mock=is_mock)
