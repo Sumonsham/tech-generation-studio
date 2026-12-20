@@ -31,6 +31,10 @@ def caption(script, article):
     if seo.get("search_terms"):
         lines += ["🔎 " + " | ".join(seo["search_terms"]), ""]
     lines.append(f"📚 स्रोत: Wikipedia — {article['url']} (CC BY-SA 4.0)")
+    if article.get("live_rate"):
+        lr = article["live_rate"]
+        lines.append(f"💱 रेट ({lr['date']}): Rates By Exchange Rate API — https://www.exchangerate-api.com "
+                     "(सिर्फ़ जानकारी के लिए, निवेश सलाह नहीं / for information only, not financial advice)")
     if c["publish"].get("ai_voice_note", True):
         lines.append("🎙️ इस वीडियो में AI आवाज़ का इस्तेमाल हुआ है। / AI voice used.")
     tags = script.get("hashtags", [])

@@ -97,6 +97,9 @@ def pick(series_key, used_titles, seed=None, max_tries=12):
     picks = trending.trending_picks(used)[:6] if prefer_trending() else []
     for title, s_key, sc in picks:
         a = _check(title, lang, used, min_chars, s_key)
+        if a and cfg()["series"].get(s_key, {}).get("live_rates"):
+            from .money import add_live_rate
+            a = add_live_rate(a)
         if a:
             a["series"], a["trending"] = s_key, True
             log(f"  TRENDING topic: {a['title']} ({s_key}, score {sc})")
@@ -106,6 +109,9 @@ def pick(series_key, used_titles, seed=None, max_tries=12):
     ranked = sorted(cands, key=lambda t: -trending.article_views(t, lang))
     for title in ranked:
         a = _check(title, lang, used, min_chars, series_key)
+        if a and cfg()["series"].get(series_key, {}).get("live_rates"):
+            from .money import add_live_rate
+            a = add_live_rate(a)
         if a:
             a["series"], a["trending"] = series_key, False
             log(f"  topic: {a['title']} ({len(a['text'])} chars)")

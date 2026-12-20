@@ -44,6 +44,10 @@ HARD RULES
    lyrics; no betting or fantasy-team tips.
    History / geography: culture, science, architecture, nature and records only - never wars, battles, invasions,
    religion-vs-religion, caste, partition, colonial atrocities or disputed borders; describe places neutrally.
+   Currency / economy: facts and history only (value, how it changed, which sectors grew, as the article says);
+   if there is a "Live exchange rate" sentence, copy its numbers exactly and say the date ("21 Dec 2026 के रेट से");
+   explain ups and downs ONLY with the reasons the article gives, neutrally - no blame on any government or party,
+   no prediction, never advise buying, selling, trading or investing.
 6. Every hook/scene also has "en": a natural English subtitle and "bn": a natural Bengali (বাংলা) subtitle, both
    with exactly the same meaning as its narration (shown at the bottom of the video). Use 0-9 digits everywhere.
 7. Narration word counts: hook 14-22 words; each scene 14-24 words; total of hook + scenes 85-115 words.

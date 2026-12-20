@@ -138,7 +138,8 @@ class Renderer:
         self.hud_label = {"tech": "TECH FACT", "science": "SCIENCE FACT", "space": "SPACE FACT",
                           "inventions": "INVENTION FACT", "engineering": "ENGINEERING FACT",
                           "nature": "NATURE FACT", "cricket": "CRICKET FACT", "cinema": "CINEMA FACT",
-                          "history": "HISTORY FACT", "geography": "GEOGRAPHY FACT", "gk": "GK FACT"}.get(ep.get("series"), "FACT")
+                          "history": "HISTORY FACT", "geography": "GEOGRAPHY FACT", "gk": "GK FACT",
+                          "money": "MONEY FACT"}.get(ep.get("series"), "FACT")
 
     def _layer(self, ctx, i, tl, scale=1.0, dx=0.0, dy=0.0, alpha=1.0):
         seg = self.ep["segments"][i]

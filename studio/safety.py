@@ -20,6 +20,7 @@ TOPIC_BLOCK = [
     "battles", "wars involving", "wars of", "invasion", "conquest", "partition of", "colonial", "independence movement",
     "freedom fighters", "revolution", "rebellion", "disputed", "territorial dispute", "border dispute", "insurgen",
     "kashmir conflict", "occupied", "separatis", "genocid", "slavery", "holocaust", "famine",
+    "sanctions", "political crisis", "coup", "money laundering", "tax evasion", "ponzi", "forex trading", "stock market crash",
 ]
 
 # words in the Hindi script / title / description that must not appear
@@ -35,6 +36,7 @@ TEXT_BLOCK = [
     "इलाज करें", "दवा लें", "दवाई लें", "निवेश करें", "पैसे कमाएं", "पैसा कमाएं", "गारंटी", "डॉक्टर की ज़रूरत नहीं",
     # misinformation / clickbait
     "षड्यंत्र", "साज़िश", "100% सच", "100 प्रतिशत सच", "शॉकिंग", "होश उड़", "यकीन नहीं होगा", "सरकार छुपा",
+    "ट्रेडिंग करें", "फॉरेक्स", "मुनाफ़ा कमाएं", "पैसे डबल", "अमीर बनें", "अभी खरीदें", "अभी बेचें",
     "अफेयर", "तलाक", "विवाद", "फिक्सिंग", "गिरफ्तार", "स्पॉयलर",
     # engagement bait (Meta demotes it)
     "कमेंट करें", "कमेंट करो", "शेयर करें", "शेयर करो", "लाइक करें", "लाइक करो", "टैग करें", "टैग करो",

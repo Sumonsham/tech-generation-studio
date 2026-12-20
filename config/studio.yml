@@ -14,7 +14,7 @@ weekly_plan:
   thu: [geography, cricket]
   fri: [inventions, tech]
   sat: [nature, cinema]
-  sun: [history, cricket]
+  sun: [money, cricket]
 # "gk" (सामान्य ज्ञान) তালিকায় নেই — ট্রেন্ডিং-এ অন্য কোনো সিরিজে না মেলা নিরাপদ টপিক এলে সেটা এতে যায়
 
 series:
@@ -66,6 +66,12 @@ series:
     accent_icon: "🌍"
     categories: ["Rivers of India", "Mountains of the Himalayas", "Deserts", "Islands of India", "Waterfalls of India", "Lakes of India", "Natural arches", "Volcanoes"]
     seeds: ["Mount Everest", "Ganges", "Brahmaputra River", "Thar Desert", "Sundarbans", "Andaman and Nicobar Islands", "Lakshadweep", "Western Ghats", "Mawsynram", "Cherrapunji", "Majuli", "Loktak Lake", "Dudhsagar Falls", "Chilika Lake", "Rann of Kutch", "Sahara", "Amazon River", "Mariana Trench", "Dead Sea", "Antarctica", "Pacific Ocean", "Great Barrier Reef", "Angel Falls", "Tropic of Cancer", "Equator"]
+  money:
+    label: "दुनिया की करेंसी"
+    accent_icon: "💰"
+    live_rates: true           # আজকের ডলার রেট (তারিখসহ) — open.er-api.com, কোনো key লাগে না
+    categories: ["Currencies of Asia", "Currencies of Europe", "Currencies of Africa", "Currencies of the Americas", "Currencies of Oceania"]
+    seeds: ["Kuwaiti dinar", "Bahraini dinar", "Omani rial", "Pound sterling", "Swiss franc", "Japanese yen", "Euro", "Indian rupee", "Bangladeshi taka", "Nepalese rupee", "Bhutanese ngultrum", "Singapore dollar", "United Arab Emirates dirham", "South Korean won", "Indonesian rupiah", "Vietnamese đồng", "Renminbi", "Economy of Japan", "Economy of South Korea", "Economy of Singapore", "Economy of Bangladesh", "Economy of the United Arab Emirates", "Economy of Vietnam", "Economy of Ireland", "Economy of Norway", "Economy of Switzerland", "Economy of Qatar"]
   gk:
     label: "सामान्य ज्ञान"
     accent_icon: "🧠"

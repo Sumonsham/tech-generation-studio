@@ -29,6 +29,7 @@ SERIES_PALETTES = {
     "history": ["royal", "solar", "ruby", "violet"],
     "geography": ["ocean", "emerald", "lime", "neon_cyan"],
     "gk": ["neon_cyan", "violet", "royal", "ocean"],
+    "money": ["royal", "emerald", "solar", "lime"],
     "cinema": ["ruby", "royal", "violet", "solar"],
 }
 MOTIFS = ["grid", "dots", "circuit", "hex", "rings"]
