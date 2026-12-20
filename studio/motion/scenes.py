@@ -115,7 +115,7 @@ def hud(ctx, look, t, index, total, label):
     P = look.P
     p = ease_out(prog(t, 0.0, 0.5))
     L = 70 * p
-    x0, y0, x1, y1 = 46, 262, W - 46, 1330
+    x0, y0, x1, y1 = 46, 232, W - 46, 1330
     ctx.set_line_width(4)
     ctx.set_source_rgba(*rgbf(P["accent"]), 0.75)
     for (cx, cy, dx, dy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):

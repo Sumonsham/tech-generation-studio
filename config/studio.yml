@@ -60,8 +60,8 @@ script:
   models_groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "moonshotai/kimi-k2-instruct", "llama-3.3-70b-versatile", "meta-llama/llama-4-maverick-17b-128e-instruct"]
 
 voice:
-  # প্রথমে Gemini-র ভারতীয় পুরুষ ন্যারেটর কণ্ঠ; না পেলে edge-tts Madhur (পুরুষ)। একটা ভিডিওতে কখনো দুই কণ্ঠ মেশে না।
-  engines: ["gemini", "edge"]
+  # সবসময় Gemini-র ভারতীয় হিন্দি পুরুষ ন্যারেটর কণ্ঠ। একটা ভিডিওতে কখনো দুই কণ্ঠ মেশে না।
+  engines: ["gemini"]          # শুধু Gemini ভারতীয় পুরুষ কণ্ঠ; না পেলে সেই রানে ভিডিও যায় না, পরের রানে আবার চেষ্টা
   gemini_voice: "Charon"       # পুরুষ কণ্ঠ: Charon (গম্ভীর, তথ্যবহুল) · Orus (দৃঢ়) · Fenrir (উত্তেজিত) · Iapetus (পরিষ্কার) · Puck (প্রাণবন্ত)
   gemini_models: ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts", "gemini-2.5-pro-preview-tts"]
   name: "hi-IN-MadhurNeural"   # edge-tts ব্যাকআপ (পুরুষ)
@@ -77,6 +77,8 @@ video:
 
 publish:
   facebook: true
+  # Reel ঠিক এই সময়ে (IST) লাইভ হয় — বট আগে বানিয়ে Facebook-এ শিডিউল করে রাখে, তাই GitHub দেরি করলেও সময় ঠিক থাকে
+  times_ist: ["09:30", "19:30"]
   graph_api_version: "v25.0"
   ai_voice_note: true          # বর্ণনায় "AI आवाज़" লেখা — সৎ ও Meta-র নিয়মের সাথে মেলে
   hashtags_max: 5

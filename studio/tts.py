@@ -103,6 +103,10 @@ GEMINI_STYLE = ("Read the following in Hindi, as a warm, confident Indian male d
                 "paragraphs. Do not add any words.\n\n")
 
 
+class VoiceError(Exception):
+    pass
+
+
 def _gemini_keys():
     from .util import env
     keys = [env("GEMINI_TTS_KEY"), env("GEMINI_TTS_KEY_2"), env("GEMINI_API_KEY"), env("GEMINI_API_KEY_2"),
@@ -119,7 +123,7 @@ def _gemini_tts(text, out_wav):
     last = None
     for key in _gemini_keys():
         for model in v.get("gemini_models", ["gemini-2.5-flash-preview-tts"]):
-            for attempt in range(3):
+            for attempt in range(4):
                 body = {"contents": [{"parts": [{"text": GEMINI_STYLE + text}]}],
                         "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {
                             "prebuiltVoiceConfig": {"voiceName": v.get("gemini_voice", "Charon")}}}}}
@@ -139,8 +143,8 @@ def _gemini_tts(text, out_wav):
                     Path(raw).unlink()
                     return out_wav
                 last = f"{model} {r.status_code}: {r.text[:200]}"
-                if r.status_code in (429, 500, 503):
-                    time.sleep(20 * (attempt + 1))
+                if r.status_code in (429, 500, 503):      # busy / per-minute limit: wait, then try again
+                    time.sleep(30 * (attempt + 1))
                     continue
                 break
             log(f"  Gemini TTS {last}")
@@ -221,8 +225,10 @@ def speak_all(texts, out_dir, mock=False, rate=None):
                 return res
         except Exception as e:
             log(f"  voice engine {eng} failed: {str(e)[:200]}")
-    log("  voice: gTTS fallback for the whole video")
-    return [speak(t, out_dir, f"seg{i:02d}", rate=rate, gtts_only=True) for i, t in enumerate(texts)]
+    if "gtts" in engines:
+        log("  voice: gTTS fallback for the whole video")
+        return [speak(t, out_dir, f"seg{i:02d}", rate=rate, gtts_only=True) for i, t in enumerate(texts)]
+    raise VoiceError("the Gemini Indian male voice is not available right now - no video this run")
 
 
 def _edge_only(text, out_dir, name, rate):

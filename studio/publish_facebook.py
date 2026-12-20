@@ -53,7 +53,7 @@ def set_thumbnail(vid, image):
     return False
 
 
-def upload_reel(video, description, state="PUBLISHED", thumb=None):
+def upload_reel(video, description, state="PUBLISHED", thumb=None, at=None):
     page, token = env("FB_PAGE_ID"), env("FB_PAGE_TOKEN")
     if not page or not token:
         raise RuntimeError("FB_PAGE_ID / FB_PAGE_TOKEN secrets are missing")
@@ -76,7 +76,9 @@ def upload_reel(video, description, state="PUBLISHED", thumb=None):
                 raise RuntimeError(f"upload: {str(up)[:300]}")
             fin = requests.post(f"{g}/{page}/video_reels",
                                 data={"upload_phase": "finish", "video_id": vid, "video_state": state,
-                                      "description": description, "access_token": token}, timeout=120).json()
+                                      "description": description, "access_token": token,
+                                      **({"scheduled_publish_time": str(int(at.timestamp()))}
+                                         if state == "SCHEDULED" and at else {})}, timeout=120).json()
             if not fin.get("success"):
                 raise RuntimeError(f"finish: {str(fin)[:300]}")
             log(f"  Facebook reel {vid} -> {state}")

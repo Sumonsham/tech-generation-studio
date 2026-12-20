@@ -107,7 +107,7 @@ def ask_json(prompt, temperature=0.8):
                     break
                 if "429" in msg or "503" in msg:
                     m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", msg)
-                    wait = (int(m.group(1) or 0) * 60 + float(m.group(2)) + 2) if m else (30 if "groq" in msg else 8)
+                    wait = (int(m.group(1) or 0) * 60 + float(m.group(2)) + 2) if m else (30 if "groq" in msg else 20)
                     if wait > 90:
                         break                              # daily limit: next model
                     time.sleep(wait)

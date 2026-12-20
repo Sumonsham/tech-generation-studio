@@ -7,7 +7,7 @@ from ..util import log
 from .assets import paint, rgbf, text_surf
 from .scenes import DRAW
 from .scenes import hud, watermark
-from .style import H, W, Look, ease_in_out, ease_out, prog, rounded_rect
+from .style import H, W, Look, ease_in_out, ease_out, prog
 
 
 
@@ -95,34 +95,13 @@ class Captions:
 
 # ------------------------------------------------------------------ top bar
 def draw_topbar(ctx, look, ep, t):
+    """A clean Reel: no story-style progress bars, no profile picture/name row (Facebook already shows the page
+    on a Reel). Only a small, quiet channel watermark (helps originality: our own branded content) and the series."""
     P = look.P
-    segs = ep["segments"]
-    n = len(segs)
-    x0, x1, y = 60, W - 60, 62
-    gap = 10
-    sw = (x1 - x0 - gap * (n - 1)) / n
-    for i, s in enumerate(segs):
-        x = x0 + i * (sw + gap)
-        rounded_rect(ctx, x, y, sw, 8, 4)
-        ctx.set_source_rgba(1, 1, 1, 0.18)
-        ctx.fill()
-        f = prog(t, s["start"], max(0.01, s["end"] - s["start"]))
-        if f > 0:
-            rounded_rect(ctx, x, y, sw * f, 8, 4)
-            ctx.set_source_rgb(*rgbf(P["accent"]))
-            ctx.fill()
-    # brand
-    ctx.set_source_rgb(*rgbf(P["accent"]))
-    ctx.arc(96, 150, 34, 0, 6.2832)
-    ctx.fill()
-    paint(ctx, text_surf("TG", "num", 30, P["ink"], max_w=80, max_lines=1, shadow=False), 96, 153)
-    b = text_surf(ep.get("page_name", "Tech Generation").upper(), "latin", 34, "#FFFFFF", max_w=600, max_lines=1,
-                  align="left", shadow=False)
-    paint(ctx, b, 146 + b.w / 2 - 24, 152)
-    sl = text_surf(ep.get("series_label", ""), "bold", 34, P["hi"], max_w=420, max_lines=1, shadow=False)
-    paint(ctx, sl, W - 60 - sl.w / 2 + 24, 150)
-    src = text_surf("स्रोत: Wikipedia", "medium", 28, "#FFFFFF", max_w=400, max_lines=1, shadow=False)
-    paint(ctx, src, W - 60 - src.w / 2 + 24, 198, alpha=0.6)
+    wm = text_surf("TECH GENERATION", "latin", 26, "#FFFFFF", max_w=600, max_lines=1, shadow=True)
+    paint(ctx, wm, W / 2, 120, alpha=0.42)
+    sl = text_surf(ep.get("series_label", ""), "bold", 30, P["hi"], max_w=500, max_lines=1, shadow=True)
+    paint(ctx, sl, W / 2, 162, alpha=0.75)
 
 
 # ------------------------------------------------------------------ frames

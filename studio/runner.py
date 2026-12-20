@@ -11,6 +11,7 @@ import traceback
 
 from . import community, insights, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
 from .motion.assets import icon_names, raqm_ok
+from .tts import VoiceError
 from .motion.poster import make_poster
 from .motion.thumbnail import make_cover
 from .motion.render import Renderer
@@ -32,6 +33,23 @@ def pick_series(slot=None):
     slot = slot or ("morning" if n.hour < 14 else "evening")
     plan = cfg()["weekly_plan"][DAYS[n.weekday()]]
     return insights.adjust_series(plan[0] if slot == "morning" else plan[-1])
+
+
+def publish_slot():
+    """The next exact posting time (IST) between 12 minutes and 3 hours from now, or None = post right away."""
+    n = now_ist()
+    for hm in cfg()["publish"].get("times_ist", []):
+        h, m = map(int, hm.split(":"))
+        for day in (0, 1):
+            at = (n + dt.timedelta(days=day)).replace(hour=h, minute=m, second=0, microsecond=0)
+            if dt.timedelta(minutes=12) <= at - n <= dt.timedelta(hours=3):
+                publish_slot.last = at
+                return at
+    publish_slot.last = None
+    return None
+
+
+publish_slot.last = None
 
 
 def summary(md):
@@ -108,21 +126,30 @@ def produce_one(series_key, mode, is_mock):
             (work / "image_caption.txt").write_text(publish_facebook.photo_caption(scr, article), encoding="utf-8")
             fb_id = story_id = photo_id = None
             if mode in ("draft", "auto") and cfg()["publish"]["facebook"] and not is_mock:
-                fb_id = publish_facebook.upload_reel(video, desc, "DRAFT" if mode == "draft" else "PUBLISHED",
-                                                     thumb=work / "cover.jpg")
+                at = publish_slot() if mode == "auto" else None
+                state = "DRAFT" if mode == "draft" else ("SCHEDULED" if at else "PUBLISHED")
+                fb_id = publish_facebook.upload_reel(video, desc, state, thumb=work / "cover.jpg", at=at)
+                if at:
+                    log(f"  Reel scheduled for {at:%d %b %H:%M} IST")
             if mode == "auto" and not is_mock:
                 if fb_id:
                     community.first_comment(fb_id, article)
                 x = cfg().get("extras", {})
                 if x.get("story", True):
                     try:
+                        at = publish_slot.last
+                        if at and at > now_ist():                # the Story goes up right after the Reel is live
+                            wait = (at - now_ist()).total_seconds() + 90
+                            log(f"  waiting {wait / 60:.0f} min to post the Story after the Reel goes live")
+                            import time
+                            time.sleep(max(0, wait))
                         story_id = publish_facebook.upload_story(video)
                     except Exception as e:
                         log(f"  story failed (the reel is fine): {e}")
                 img = work / "image_post.jpg"
                 if x.get("image_post", True) and img.exists():
                     try:
-                        when = now_ist() + dt.timedelta(hours=float(x.get("image_post_delay_hours", 3)))
+                        when = (publish_slot.last or now_ist()) + dt.timedelta(hours=float(x.get("image_post_delay_hours", 3)))
                         photo_id = publish_facebook.upload_photo(img, publish_facebook.photo_caption(scr, article), when)
                     except Exception as e:
                         log(f"  photo post failed (the reel is fine): {e}")
@@ -138,6 +165,8 @@ def produce_one(series_key, mode, is_mock):
                     f"- mode: **{mode}** · reel `{fb_id}` · story `{story_id}` · photo `{photo_id}`\n\n```\n{desc}\n```")
             log(f"DONE -> {video}")
             return video
+        except VoiceError as e:
+            raise SystemExit(str(e))
         except llm.LLMError as e:
             raise SystemExit(f"no AI model answered ({e}). Check GEMINI_API_KEY / GROQ_API_KEY.")
         except (GateFail, ValueError) as e:

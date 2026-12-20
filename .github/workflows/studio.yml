@@ -2,9 +2,10 @@ name: Daily Studio
 
 on:
   schedule:
-    # UTC times. 03:47 UTC = 09:17 IST, 13:53 UTC = 19:23 IST (minutes off the hour: GitHub runs those on time more often)
-    - cron: "47 3 * * *"
-    - cron: "53 13 * * *"
+    # Starts ~80 min early (02:11 UTC = 07:41 IST, 12:41 UTC = 18:11 IST). The finished Reel is SCHEDULED on
+    # Facebook for exactly 09:30 / 19:30 IST (config: publish.times_ist), so GitHub's delays never change the time.
+    - cron: "11 2 * * *"
+    - cron: "41 12 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -26,7 +27,7 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
 
