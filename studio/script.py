@@ -28,7 +28,8 @@ Series: {series_label}.
 HARD RULES
 1. Use ONLY facts that are written in the article. Nothing from memory. No guesses, no exaggeration.
    Every scene must carry "source_quotes": 1-3 phrases COPIED EXACTLY (character for character, in English)
-   from the article, 6-40 words each, that prove everything said in that scene.
+   from the article, 6-40 words each, that prove everything said in that scene. Never shorten a quote with
+   "..." and never change a word. Every number or year you write must appear in that scene's quotes.
 2. Language: simple, warm, spoken Hindi in Devanagari (like a friendly teacher). Common tech words may be
    written in Devanagari (ट्रांजिस्टर, इंटरनेट). Write ALL numbers and years as digits (1947, 2300, 16).
 3. The hook must create real curiosity about something TRUE in the article. No clickbait, no "शॉकिंग",
@@ -231,6 +232,25 @@ def validate(sc_json, series_cfg, page):
     return s, probs
 
 
+def quote_ok(q, art):
+    """Exact phrase from the article. A quote shortened with '...' passes only if every piece is in the article,
+    in order, close together."""
+    pieces = [norm(p).strip(" .\"'") for p in re.split(r"\.\.\.|…", q)]
+    pieces = [p for p in pieces if p]
+    if not pieces or sum(len(p) for p in pieces) < 15:
+        return False
+    pos = -1
+    start = None
+    for p in pieces:
+        i = art.find(p, pos + 1)
+        if i < 0:
+            return False
+        if start is None:
+            start = i
+        pos = i + len(p)
+    return pos - start < 600
+
+
 def factcheck_code(script, article_text):
     """Every quote must really be in the article; every number must come from the quotes."""
     probs = []
@@ -242,9 +262,9 @@ def factcheck_code(script, article_text):
             continue
         pool = set()
         for q in sc["source_quotes"]:
-            nq = norm(q).strip(" .\"'")
-            if len(nq) < 15 or nq not in art:
-                probs.append(f"scene {i + 1}: quote not found in the article: \"{q[:90]}\"")
+            if not quote_ok(q, art):
+                probs.append(f"scene {i + 1}: quote not found word-for-word in the article (no '...', no edits): "
+                             f"\"{q[:90]}\"")
             pool |= numbers(q)
         all_nums |= pool
         for n in numbers(sc["narration"] + " " + visible_text(sc)):
@@ -253,8 +273,8 @@ def factcheck_code(script, article_text):
     ip = script.get("image_post") or {}
     ipool = set()
     for q in ip.get("source_quotes", []):
-        if norm(q).strip(" .\"'") not in art:
-            probs.append(f"image_post: quote not found in the article: \"{q[:90]}\"")
+        if not quote_ok(q, art):
+            probs.append(f"image_post: quote not found word-for-word in the article (no '...', no edits): \"{q[:90]}\"")
         ipool |= numbers(q)
     for p in ip.get("points", []) + [{"text": ip.get("headline", "")}]:
         for n in numbers(p.get("text", "")):

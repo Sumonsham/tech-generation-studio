@@ -84,7 +84,7 @@ def _check(title, lang, used, min_chars):
     return a
 
 
-def pick(series_key, used_titles, seed=None, max_tries=25):
+def pick(series_key, used_titles, seed=None, max_tries=12):
     """Yields articles best-first: (1) what is trending on Google / Wikipedia today, (2) the day's series,
     most-searched (Wikipedia views of the last 30 days) first."""
     from . import trending

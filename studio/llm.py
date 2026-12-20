@@ -98,7 +98,9 @@ def ask_json(prompt, temperature=0.8):
             except Exception as e:
                 last = e
                 msg = str(e)
-                short = re.sub(r"\s+", " ", msg)[:260]
+                short = re.sub(r"\s+", " ", msg)
+                rs = re.search(r'"reason": "([A-Z_]+)"', msg)
+                short = short[:200] + (f" [reason {rs.group(1)}]" if rs else "")
                 log(f"  LLM {model} failed: {short}")
                 if "free tier is not available" in msg or "API key not valid" in msg or "API_KEY_INVALID" in msg:
                     dead.add(key)                         # this key will not work with any model: skip it

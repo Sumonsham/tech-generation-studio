@@ -1,5 +1,5 @@
 """Script + voice -> timed episode (segments with word timings) for the renderer and the mixer."""
-from .tts import speak
+from .tts import speak_all
 
 LEAD_FIRST = 0.15
 LEAD = 0.40          # silence after a cut while the transition clears
@@ -44,8 +44,9 @@ def build(script, work, meta, mock=False, rate=None):
     segs = segments_from_script(script)
     t = 0.0
     parts = []
+    voices = speak_all([s["narration"] for s in segs], work, mock=mock, rate=rate)
     for i, s in enumerate(segs):
-        wav, dur, words = speak(s["narration"], work, f"seg{i:02d}", mock=mock, rate=rate)
+        wav, dur, words = voices[i]
         lead = LEAD_FIRST if i == 0 else LEAD
         tail = OUTRO_TAIL if s["type"] == "outro" else TAIL
         s["start"] = round(t, 3)

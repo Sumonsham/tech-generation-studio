@@ -72,7 +72,9 @@ def produce_one(series_key, mode, is_mock):
     else:
         articles = topics.pick(series_key, dedupe.used_titles(), seed=None)
     last_err = None
-    for article in articles:
+    for n_try, article in enumerate(articles):
+        if n_try >= 5:                       # keep a run short; the next run tries again with fresh topics
+            break
         series_key = article.get("series", series_key)
         work = OUT / f"{stamp}-{slug(article['title'])}"
         work.mkdir(parents=True, exist_ok=True)
@@ -178,7 +180,24 @@ def cmd_check(a):
     line(all((FONTS / f).exists() for f in ("Mukta-ExtraBold.ttf", "Poppins-Black.ttf")), "fonts")
     line(len(icon_names()) > 100, f"icons: {len(icon_names())}")
     line(shutil.which("ffmpeg") is not None, "ffmpeg")
-    line(bool(env("GEMINI_API_KEY") or env("GROQ_API_KEY")), "GEMINI_API_KEY / GROQ_API_KEY")
+    import requests as _rq
+    for name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_TTS_KEY"):
+        k = env(name)
+        if not k:
+            continue
+        r = _rq.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+                     headers={"x-goog-api-key": k}, json={"contents": [{"parts": [{"text": "Say OK"}]}]}, timeout=60)
+        why = "" if r.status_code == 200 else f" -> {r.status_code}: {r.json().get('error', {}).get('message', '')[:160]}"
+        line(r.status_code == 200, f"{name} (text){why}")
+    line(bool(env("GROQ_API_KEY")), "GROQ_API_KEY (backup)")
+    try:
+        import tempfile
+        from .tts import _gemini_tts, probe_duration
+        out = tempfile.mktemp(suffix=".wav")
+        _gemini_tts("नमस्ते दोस्तों, मैं हूँ टेक जनरेशन।", out)
+        line(probe_duration(out) > 1, f"Gemini Hindi male voice ({cfg()['voice'].get('gemini_voice')})")
+    except Exception as e:
+        line(False, f"Gemini voice: {str(e)[:200]} (edge-tts Madhur will be used)")
     if env("FB_PAGE_TOKEN"):
         good, msg = publish_facebook.check_token()
         line(good, f"Facebook: {msg}")

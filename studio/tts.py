@@ -59,7 +59,7 @@ def _align_to_text(text, words):
     return words
 
 
-def speak(text, out_dir, name, mock=False, rate=None):
+def speak(text, out_dir, name, mock=False, rate=None, gtts_only=False):
     """-> (wav_path, duration, words[{w,s,e}])"""
     out_dir = Path(out_dir)
     wav = out_dir / f"{name}.wav"
@@ -72,7 +72,7 @@ def speak(text, out_dir, name, mock=False, rate=None):
         return wav, dur, estimate_words(text, dur)
     mp3 = out_dir / f"{name}.mp3"
     words = None
-    for attempt in range(3):
+    for attempt in range(0 if gtts_only else 3):
         try:
             words = asyncio.run(_edge(text, mp3, v["name"], rate, v.get("pitch", "+0Hz")))
             if mp3.exists() and mp3.stat().st_size > 2000:
@@ -86,7 +86,6 @@ def speak(text, out_dir, name, mock=False, rate=None):
         if not words:
             words = estimate_words(text, dur)
         return wav, dur, _align_to_text(text, words)
-    log("  edge-tts unavailable -> gTTS fallback (estimated caption timing)")
     from gtts import gTTS
     gTTS(text, lang="hi").save(str(mp3))
     tmp = out_dir / f"{name}_raw.wav"
@@ -95,3 +94,150 @@ def speak(text, out_dir, name, mock=False, rate=None):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-filter:a", "atempo=1.15", str(wav)], check=True)
     dur = probe_duration(wav)
     return wav, dur, estimate_words(text, dur)
+
+
+# ---------------------------------------------------------------------------- Gemini TTS (Indian male narrator)
+GEMINI_STYLE = ("Read the following in Hindi, as a warm, confident Indian male documentary narrator (like a popular "
+                "Indian science YouTuber): natural Indian Hindi accent, clear pronunciation, lively but not shouting, "
+                "steady pace. Read numbers naturally in Hindi. Leave a clear pause of about one second between "
+                "paragraphs. Do not add any words.\n\n")
+
+
+def _gemini_keys():
+    from .util import env
+    keys = [env("GEMINI_TTS_KEY"), env("GEMINI_TTS_KEY_2"), env("GEMINI_API_KEY"), env("GEMINI_API_KEY_2"),
+            env("GEMINI_API_KEY_3")]
+    return [k for i, k in enumerate(keys) if k and k not in keys[:i]]
+
+
+def _gemini_tts(text, out_wav):
+    import base64
+    import time
+
+    import requests
+    v = cfg()["voice"]
+    last = None
+    for key in _gemini_keys():
+        for model in v.get("gemini_models", ["gemini-2.5-flash-preview-tts"]):
+            for attempt in range(3):
+                body = {"contents": [{"parts": [{"text": GEMINI_STYLE + text}]}],
+                        "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {
+                            "prebuiltVoiceConfig": {"voiceName": v.get("gemini_voice", "Charon")}}}}}
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                  headers={"x-goog-api-key": key}, json=body, timeout=300)
+                if r.status_code == 200:
+                    parts = r.json()["candidates"][0]["content"]["parts"]
+                    pcm = b"".join(base64.b64decode(p["inlineData"]["data"]) for p in parts if "inlineData" in p)
+                    if len(pcm) < 48000:
+                        last = "empty audio"
+                        break
+                    raw = str(out_wav) + ".pcm"
+                    with open(raw, "wb") as f:
+                        f.write(pcm)
+                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
+                                    "-i", raw, "-ar", str(SR), str(out_wav)], check=True)
+                    Path(raw).unlink()
+                    return out_wav
+                last = f"{model} {r.status_code}: {r.text[:200]}"
+                if r.status_code in (429, 500, 503):
+                    time.sleep(20 * (attempt + 1))
+                    continue
+                break
+            log(f"  Gemini TTS {last}")
+    raise RuntimeError(f"Gemini TTS failed: {last}")
+
+
+def _silences(wav, noise="-34dB", d=0.32):
+    r = subprocess.run(["ffmpeg", "-i", str(wav), "-af", f"silencedetect=noise={noise}:d={d}", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    import re
+    st = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
+    en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
+    return list(zip(st, en))
+
+
+def _atempo(src, dst, rate):
+    """'+18%' -> 1.18x faster (pitch kept)."""
+    try:
+        f = 1 + float(str(rate).strip().rstrip("%")) / 100
+    except ValueError:
+        f = 1.0
+    if abs(f - 1) < 0.02:
+        Path(src).replace(dst)
+        return
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-filter:a", f"atempo={f:.3f}", str(dst)],
+                   check=True)
+
+
+def gemini_all(texts, out_dir, rate=None):
+    """ONE Gemini call for the whole narration (same voice & mood everywhere, fewer requests), split back into
+    the segments at the longest pauses."""
+    out_dir = Path(out_dir)
+    full = out_dir / "gemini_full.wav"
+    _gemini_tts("\n\n".join(texts), full)
+    sil = [s for s in _silences(full) if s[0] > 0.3]
+    need = len(texts) - 1
+    if len(sil) < need:
+        raise RuntimeError(f"could not split the narration ({len(sil)} pauses for {need} cuts)")
+    cuts = sorted(sorted(sil, key=lambda s: -(s[1] - s[0]))[:need])
+    # sanity: each piece must get roughly its share of the text
+    total = probe_duration(full)
+    bounds = [0.0] + [(a + b) / 2 for a, b in cuts] + [total]
+    chars = [len(t) for t in texts]
+    for i in range(len(texts)):
+        share = (bounds[i + 1] - bounds[i]) / total
+        exp = chars[i] / sum(chars)
+        if not (0.4 * exp <= share <= 2.2 * exp):
+            raise RuntimeError("pauses do not match the paragraphs")
+    res = []
+    for i, t in enumerate(texts):
+        tmp = out_dir / f"seg{i:02d}_g.wav"
+        wav = out_dir / f"seg{i:02d}.wav"
+        a, b = bounds[i], bounds[i + 1]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(full), "-ss", f"{a:.3f}", "-to", f"{b:.3f}",
+                        "-af", "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.05,"
+                               "areverse,silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.12,areverse",
+                        str(tmp)], check=True)
+        _atempo(tmp, wav, rate or "+0%")
+        dur = probe_duration(wav)
+        res.append((wav, dur, estimate_words(t, dur)))
+    return res
+
+
+def speak_all(texts, out_dir, mock=False, rate=None):
+    """All segments with ONE engine (never a mix of voices): Gemini male narrator -> edge-tts Madhur -> gTTS."""
+    if mock:
+        return [speak(t, out_dir, f"seg{i:02d}", mock=True) for i, t in enumerate(texts)]
+    engines = cfg()["voice"].get("engines", ["gemini", "edge"])
+    for eng in engines:
+        try:
+            if eng == "gemini" and _gemini_keys():
+                res = gemini_all(texts, out_dir, rate)
+                log(f"  voice: Gemini ({cfg()['voice'].get('gemini_voice', 'Charon')})")
+                return res
+            if eng == "edge":
+                res = [_edge_only(t, out_dir, f"seg{i:02d}", rate) for i, t in enumerate(texts)]
+                log(f"  voice: edge-tts ({cfg()['voice']['name']})")
+                return res
+        except Exception as e:
+            log(f"  voice engine {eng} failed: {str(e)[:200]}")
+    log("  voice: gTTS fallback for the whole video")
+    return [speak(t, out_dir, f"seg{i:02d}", rate=rate, gtts_only=True) for i, t in enumerate(texts)]
+
+
+def _edge_only(text, out_dir, name, rate):
+    import time
+    v = cfg()["voice"]
+    mp3 = Path(out_dir) / f"{name}.mp3"
+    wav = Path(out_dir) / f"{name}.wav"
+    for attempt in range(5):
+        try:
+            words = asyncio.run(_edge(text, mp3, v["name"], rate or v["rate"], v.get("pitch", "+0Hz")))
+            if mp3.exists() and mp3.stat().st_size > 2000:
+                to_wav(mp3, wav)
+                dur = probe_duration(wav)
+                return wav, dur, _align_to_text(text, words) if words else estimate_words(text, dur)
+        except Exception as e:
+            log(f"  edge-tts attempt {attempt + 1}: {str(e)[:100]}")
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError("edge-tts unavailable")
