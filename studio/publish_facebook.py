@@ -22,7 +22,10 @@ def check_token():
 
 def caption(script, article):
     c = cfg()
-    lines = [script["title"], "", script.get("description", "").strip(), ""]
+    seo = script.get("seo") or {}
+    lines = [seo.get("first_line") or script["title"], "", script.get("description", "").strip(), ""]
+    if seo.get("search_terms"):
+        lines += ["🔎 " + " | ".join(seo["search_terms"]), ""]
     lines.append(f"📚 स्रोत: Wikipedia — {article['url']} (CC BY-SA 4.0)")
     if c["publish"].get("ai_voice_note", True):
         lines.append("🎙️ इस वीडियो में AI आवाज़ का इस्तेमाल हुआ है।")
@@ -32,7 +35,25 @@ def caption(script, article):
     return "\n".join(lines).strip()[:2200]
 
 
-def upload_reel(video, description, state="PUBLISHED"):
+def set_thumbnail(vid, image):
+    """Our designed cover as the Reel's thumbnail (falls back to Facebook's own choice if it is refused)."""
+    token = env("FB_PAGE_TOKEN")
+    for wait in (0, 30, 60):
+        time.sleep(wait)
+        try:
+            with open(image, "rb") as f:
+                r = requests.post(f"{graph()}/{vid}/thumbnails", data={"is_preferred": "true", "access_token": token},
+                                  files={"source": ("cover.jpg", f, "image/jpeg")}, timeout=120).json()
+            if r.get("success") or r.get("id"):
+                log("  cover set as the Reel thumbnail")
+                return True
+            log(f"  thumbnail not set yet: {str(r)[:200]}")
+        except Exception as e:
+            log(f"  thumbnail: {e}")
+    return False
+
+
+def upload_reel(video, description, state="PUBLISHED", thumb=None):
     page, token = env("FB_PAGE_ID"), env("FB_PAGE_TOKEN")
     if not page or not token:
         raise RuntimeError("FB_PAGE_ID / FB_PAGE_TOKEN secrets are missing")
@@ -59,6 +80,8 @@ def upload_reel(video, description, state="PUBLISHED"):
             if not fin.get("success"):
                 raise RuntimeError(f"finish: {str(fin)[:300]}")
             log(f"  Facebook reel {vid} -> {state}")
+            if thumb:
+                set_thumbnail(vid, thumb)
             return vid
         except Exception as e:
             last = e

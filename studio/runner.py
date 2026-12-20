@@ -8,11 +8,11 @@ import shutil
 import sys
 import traceback
 
-from PIL import Image
 
-from . import dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
+from . import insights, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
 from .motion.assets import icon_names, raqm_ok
 from .motion.poster import make_poster
+from .motion.thumbnail import make_cover
 from .motion.render import Renderer
 from .util import FONTS, OUT, GateFail, cfg, env, log, slug
 
@@ -31,7 +31,7 @@ def pick_series(slot=None):
     n = now_ist()
     slot = slot or ("morning" if n.hour < 14 else "evening")
     plan = cfg()["weekly_plan"][DAYS[n.weekday()]]
-    return plan[0] if slot == "morning" else plan[-1]
+    return insights.adjust_series(plan[0] if slot == "morning" else plan[-1])
 
 
 def summary(md):
@@ -58,10 +58,7 @@ def make_video(article, scr, series_key, work, is_mock):
     r = Renderer(ep, fps=c["video"]["fps"])
     video = work / "video.mp4"
     r.render(wav, video, crf=c["video"]["crf"])
-    png = work / "cover.png"
-    r.still(0.6, str(png))
-    Image.open(png).convert("RGB").save(work / "cover.jpg", quality=92)
-    png.unlink()
+    make_cover(scr, ep, work / "cover.jpg", seed=meta["seed"] + 2)
     if scr.get("image_post", {}).get("points"):
         make_poster(scr["image_post"], ep, article["title"], work / "image_post.jpg", seed=meta["seed"] + 1)
     return ep, video, r.look.describe()
@@ -86,14 +83,19 @@ def produce_one(series_key, mode, is_mock):
                 if probs:
                     raise GateFail(f"mock script problems: {probs}")
             else:
-                scr = scriptmod.write(article, series_key, page)
+                notes = insights.writer_notes()
+                scr = scriptmod.write(article, series_key, page, extra_rules=notes)
                 why = dedupe.hook_problem(scr["hook"]["narration"])
                 if why:
                     log(f"  {why} -> new hook")
                     scr = scriptmod.write(article, series_key, page,
-                                          extra_rules="Write a completely different hook from: " + scr["hook"]["narration"])
+                                          extra_rules=notes + "\nWrite a completely different hook from: "
+                                          + scr["hook"]["narration"])
                     if dedupe.hook_problem(scr["hook"]["narration"]):
                         raise GateFail("hook still repeats an old video")
+            if not is_mock:
+                from .trending import LAST_TERMS
+                scr = seo.optimise(scr, article, LAST_TERMS)
             (work / "script.json").write_text(json.dumps(scr, ensure_ascii=False, indent=2), encoding="utf-8")
             ep, video, look = make_video(article, scr, series_key, work, is_mock)
             report = gates.run(video, ep, scr, mock=is_mock)
@@ -104,7 +106,8 @@ def produce_one(series_key, mode, is_mock):
             (work / "image_caption.txt").write_text(publish_facebook.photo_caption(scr, article), encoding="utf-8")
             fb_id = story_id = photo_id = None
             if mode in ("draft", "auto") and cfg()["publish"]["facebook"] and not is_mock:
-                fb_id = publish_facebook.upload_reel(video, desc, "DRAFT" if mode == "draft" else "PUBLISHED")
+                fb_id = publish_facebook.upload_reel(video, desc, "DRAFT" if mode == "draft" else "PUBLISHED",
+                                                     thumb=work / "cover.jpg")
             if mode == "auto" and not is_mock:
                 x = cfg().get("extras", {})
                 if x.get("story", True):
@@ -130,6 +133,8 @@ def produce_one(series_key, mode, is_mock):
                     f"- mode: **{mode}** · reel `{fb_id}` · story `{story_id}` · photo `{photo_id}`\n\n```\n{desc}\n```")
             log(f"DONE -> {video}")
             return video
+        except llm.LLMError as e:
+            raise SystemExit(f"no AI model answered ({e}). Check GEMINI_API_KEY / GROQ_API_KEY.")
         except (GateFail, ValueError) as e:
             last_err = e
             log(f"  ✗ {article['title']}: {e} -> next topic")
@@ -148,6 +153,12 @@ def cmd_run(a):
     if series_key not in cfg()["series"]:
         raise SystemExit(f"unknown series {series_key}")
     log(f"series={series_key} mode={mode} mock={a.mock}")
+    if not a.mock and env("FB_PAGE_TOKEN"):
+        try:                                   # learn from the latest Insights before making the next video
+            insights.collect()
+            insights.learn()
+        except Exception as e:
+            log(f"  insights skipped: {e}")
     for i in range(int(cfg().get("videos_per_run", 1))):
         produce_one(series_key, mode if not a.mock else "none", a.mock)
 
@@ -208,9 +219,10 @@ def main(argv=None):
     r.add_argument("--series")
     r.add_argument("--slot", choices=["morning", "evening"])
     sub.add_parser("check")
+    sub.add_parser("insights", help="read Facebook Insights and update what the bot has learned")
     a = p.parse_args(argv)
     try:
-        {"run": cmd_run, "check": cmd_check}[a.cmd](a)
+        {"run": cmd_run, "check": cmd_check, "insights": lambda _a: insights.run()}[a.cmd](a)
     except SystemExit:
         raise
     except Exception:

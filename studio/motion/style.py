@@ -54,10 +54,11 @@ class Look:
     def __init__(self, seed, series):
         r = random.Random(seed)
         self.rng = r
-        self.palette_name = r.choice(SERIES_PALETTES.get(series, list(PALETTES)))
+        from ..insights import weighted_choice      # looks that hold viewers on this page are picked more often
+        self.palette_name = weighted_choice(r, "palette", SERIES_PALETTES.get(series, list(PALETTES)))
         self.P = PALETTES[self.palette_name]
-        self.motif = r.choice(MOTIFS)
-        self.transition = r.choice(TRANSITIONS)
+        self.motif = weighted_choice(r, "motif", MOTIFS)
+        self.transition = weighted_choice(r, "transition", TRANSITIONS)
         self.angle = r.uniform(-0.35, 0.35)
         self.glow_phase = r.uniform(0, 6.28)
         self.particles = [(r.uniform(0, W), r.uniform(0, H), r.uniform(1.5, 4.5), r.uniform(12, 45), r.uniform(0, 6.28))

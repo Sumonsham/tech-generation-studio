@@ -79,12 +79,17 @@ Pick up to 8 topics that would make a great, SAFE fact video: things, places, di
 animals, natural phenomena, historic inventions, big structures, events in science/space/tech.
 NEVER pick: a living person, a celebrity, an actor/film/TV show/song, a politician/party/election, religion,
 a crime, war, accident, disaster, death or any tragedy, a disease or medicine, betting/crypto/stock tips,
-adult content, or a sports match/player.
+adult content, a sports match/player, piracy / torrent / shadow-library / hacking sites, government ID or
+schemes, a company or app as a brand (Google, YouTube, Hotstar...) unless it is a technology itself, or anything
+illegal. When in doubt, leave it out - an empty list is fine.
 Give each pick the matching series key: {series_keys}.
 Answer only JSON: {{"picks": [{{"title": "exact title from the list", "series": "key", "why": "few words"}}]}}
 
 TOPICS:
 {topics}"""
+
+
+LAST_TERMS = []          # today's searches, reused by the SEO step
 
 
 def trending_picks(used):
@@ -130,6 +135,7 @@ def trending_picks(used):
             out.append((wt, s, gmap[t] * 10))
         else:
             out.append((t, s, score.get(t, 0)))
+    LAST_TERMS[:] = [l.split("] ", 1)[-1] for l in lines[:40]]
     out = [o for o in out if o[0].lower() not in used]
     out.sort(key=lambda o: -o[2])
     log(f"  trending picks: {[(o[0], o[1]) for o in out]}")

@@ -45,7 +45,9 @@ HARD RULES
 10. "image_post" is a SEPARATE Facebook photo post (an infographic) about the same article but from another
    angle than the reel: 3 facts that are NOT simply the reel's lines (use other facts from the article when it has
    them), each fact also backed by the article; its caption must not repeat the reel's description.
-11. "icon" must be one name from this list: {icons}
+11. "thumb_text": 2 very short Hindi lines for the cover image (max 12 characters each, the 2nd is the
+   punchline), creating curiosity about a TRUE fact of the video, like a top YouTube thumbnail.
+12. "icon" must be one name from this list: {icons}
 
 OUTPUT: only JSON, exactly this shape:
 {{
@@ -68,6 +70,7 @@ OUTPUT: only JSON, exactly this shape:
                 "points": [{{"icon": "...", "text": "Hindi fact, max 70 characters"}}, {{"icon": "...", "text": "..."}}, {{"icon": "...", "text": "..."}}],
                 "source_quotes": ["exact English phrases from the article that prove the 3 points"],
                 "caption": "2-3 Hindi sentences for this photo post, different from the reel description"}},
+ "thumb_text": ["line 1", "line 2"],
  "description": "2 short Hindi sentences for the Facebook caption (no hashtags here)",
  "hashtags": ["3 to 5 relevant hashtags"]
 }}
@@ -214,6 +217,8 @@ def validate(sc_json, series_cfg, page):
     s["image_post"] = ip
     if len(pts) < 3 or not ip.get("headline"):
         probs.append("image_post needs a headline and 3 points")
+    s["thumb_text"] = [x.strip()[:16] for x in (s.get("thumb_text") or []) if isinstance(x, str) and x.strip()][:2] \
+        or h["lines"][:2]
     s["hashtags"] = [("#" + x.lstrip("#")).replace(" ", "") for x in s.get("hashtags", []) if x][: cfg()["publish"]["hashtags_max"]]
     words = len(h.get("narration", "").split()) + sum(len(x["narration"].split()) for x in sc_out)
     if words > 130:
@@ -256,7 +261,7 @@ def factcheck_code(script, article_text):
             if not _num_supported(n, ipool | all_nums):
                 probs.append(f"image_post: number {n} is not in any source quote")
     h = script["hook"]
-    for n in numbers(h["narration"] + " " + " ".join(h["lines"])):
+    for n in numbers(h["narration"] + " " + " ".join(h["lines"]) + " " + " ".join(script.get("thumb_text", []))):
         if not _num_supported(n, all_nums):
             probs.append(f"hook: number {n} is not in any source quote")
     return probs

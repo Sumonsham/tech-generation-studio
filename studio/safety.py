@@ -13,7 +13,10 @@ TOPIC_BLOCK = [
     "drug", "narcotic", "cannabis", "alcohol", "tobacco", "sexual", "pornograph", "crime",
     "disaster", "accidents", "shipwreck", "aviation accidents", "pandemic", "disease", "disorder", "medical",
     "pharmac", "cancer", "gambling", "cryptocurrenc", "conspiracy", "pseudoscience", "paranormal", "abuse",
-    "controvers", "scandal", "deaths",
+    "controvers", "scandal", "deaths", "piracy", "file sharing", "file-sharing", "bittorrent", "torrent",
+    "shadow librar", "copyright infringement", "warez", "darknet", "dark web", "hacking", "hacker", "malware",
+    "surveillance", "national identification", "identity document", "government programmes", "government schemes",
+    "censorship", "lawsuit", "legal cases", "streaming service", "video on demand", "betting", "lottery",
 ]
 
 # words in the Hindi script / title / description that must not appear
@@ -66,7 +69,7 @@ def script_text(script):
         for k in ("a", "b"):
             if isinstance(sc.get(k), dict):
                 parts.append(sc[k].get("label", ""))
-    parts += [script["outro"].get("question", "")]
+    parts += [script["outro"].get("question", ""), " ".join(script.get("thumb_text", []))]
     ip = script.get("image_post") or {}
     parts += [ip.get("headline", ""), ip.get("caption", "")] + [p.get("text", "") for p in ip.get("points", [])]
     parts += [script["hook"].get("en", "")] + [sc.get("en", "") for sc in script["scenes"]]

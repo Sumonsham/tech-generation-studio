@@ -36,14 +36,36 @@ def _gemini(prompt, key, model, temperature):
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
 
+_GROQ_MODELS = None
+
+
+def groq_models(key):
+    """Groq retires models often: use the preferred ones that this key can really see."""
+    global _GROQ_MODELS
+    if _GROQ_MODELS is None:
+        pref = cfg()["script"]["models_groq"]
+        try:
+            r = requests.get("https://api.groq.com/openai/v1/models", headers={"Authorization": f"Bearer {key}"},
+                             timeout=30).json()
+            have = [m["id"] for m in r.get("data", [])]
+            _GROQ_MODELS = [m for m in pref if m in have] or [m for m in have if "gpt-oss" in m or "llama" in m][:3]
+        except Exception:
+            _GROQ_MODELS = pref
+    return _GROQ_MODELS
+
+
 def _groq(prompt, key, model, temperature):
+    msgs = [{"role": "system", "content": "Reply with one valid JSON object only."},
+            {"role": "user", "content": prompt[:24000]}]
+    body = {"model": model, "temperature": temperature, "messages": msgs, "response_format": {"type": "json_object"}}
     r = requests.post("https://api.groq.com/openai/v1/chat/completions",
-                      headers={"Authorization": f"Bearer {key}"},
-                      json={"model": model, "temperature": temperature,
-                            "response_format": {"type": "json_object"},
-                            "messages": [{"role": "user", "content": prompt}]}, timeout=180)
+                      headers={"Authorization": f"Bearer {key}"}, json=body, timeout=180)
+    if r.status_code == 400 and "validate JSON" in r.text:          # strict JSON mode failed: ask without it
+        body.pop("response_format")
+        r = requests.post("https://api.groq.com/openai/v1/chat/completions",
+                          headers={"Authorization": f"Bearer {key}"}, json=body, timeout=180)
     if r.status_code != 200:
-        raise LLMError(f"groq {model} {r.status_code}: {r.text[:200]}")
+        raise LLMError(f"groq {model} {r.status_code}: {r.text[:300]}")
     return r.json()["choices"][0]["message"]["content"]
 
 
@@ -52,20 +74,27 @@ def ask_json(prompt, temperature=0.8):
     gkeys = [k for k in (env("GEMINI_API_KEY"), env("GEMINI_API_KEY_2"), env("GEMINI_API_KEY_3")) if k]
     tries = [(_gemini, k, m) for m in c["models_gemini"] for k in gkeys]
     if env("GROQ_API_KEY"):
-        tries += [(_groq, env("GROQ_API_KEY"), m) for m in c["models_groq"]]
+        tries += [(_groq, env("GROQ_API_KEY"), m) for m in groq_models(env("GROQ_API_KEY"))]
     if not tries:
         raise LLMError("no GEMINI_API_KEY / GROQ_API_KEY set")
     last = None
+    dead = set()
     for fn, key, model in tries:
+        if key in dead:
+            continue
         for attempt in range(2):
             try:
                 return _extract_json(fn(prompt, key, model, temperature))
             except Exception as e:
                 last = e
                 msg = str(e)
-                log(f"  LLM {model} failed: {msg[:160]}")
+                short = re.sub(r"\s+", " ", msg)[:260]
+                log(f"  LLM {model} failed: {short}")
+                if "free tier is not available" in msg or "API key not valid" in msg or "API_KEY_INVALID" in msg:
+                    dead.add(key)                         # this key will not work with any model: skip it
+                    break
                 if "429" in msg or "503" in msg:
-                    time.sleep(8)
+                    time.sleep(25 if "groq" in msg else 8)
                     continue
                 break
     raise LLMError(f"all LLMs failed: {last}")

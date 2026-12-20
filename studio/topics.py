@@ -92,7 +92,9 @@ def pick(series_key, used_titles, seed=None, max_tries=25):
     used = {t.lower() for t in used_titles}
     lang = cfg()["topics"]["wiki_lang"]
     min_chars = cfg()["topics"]["min_article_chars"]
-    for title, s_key, sc in trending.trending_picks(used)[:6]:
+    from .insights import prefer_trending
+    picks = trending.trending_picks(used)[:6] if prefer_trending() else []
+    for title, s_key, sc in picks:
         a = _check(title, lang, used, min_chars)
         if a:
             a["series"], a["trending"] = s_key, True

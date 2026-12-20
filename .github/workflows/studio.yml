@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name "studio-bot"
           git config user.email "studio-bot@users.noreply.github.com"
-          git add data/episodes.json
+          git add data/episodes.json data/learning.json 2>/dev/null || git add data/episodes.json
           git diff --cached --quiet || (git commit -m "history: $(date -u +%F' '%H:%M)" && git pull --rebase -q && git push -q)
 
       - name: Keep the video for 5 days (download from this run's page)

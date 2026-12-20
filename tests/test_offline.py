@@ -63,3 +63,24 @@ def test_render_frames(tmp_path):
     for s in ep["segments"]:
         r.still(s["start"] + 1.5, str(tmp_path / f"{s['type']}.png"))
     assert (tmp_path / "outro.png").stat().st_size > 50_000
+
+
+def test_insights_learning(tmp_path, monkeypatch):
+    from studio import dedupe, insights
+    from studio.util import save_json
+    monkeypatch.setattr(dedupe, "HISTORY", tmp_path / "episodes.json")
+    monkeypatch.setattr(insights, "LEARN", tmp_path / "learning.json")
+    eps = []
+    for i in range(8):
+        good = i % 2 == 0
+        eps.append({"date": f"2026-12-{10 + i:02d}T09:17+05:30", "topic": f"T{i}", "series": "space" if good else "nature",
+                    "look": "violet/grid/zoom" if good else "lime/dots/push", "duration": 45, "hook": f"hook {i}",
+                    "mode": "auto", "facebook_id": str(i),
+                    "stats": {"blue_reels_play_count": 5000 if good else 300,
+                              "post_video_avg_time_watched": 30000 if good else 9000}})
+    save_json(dedupe.HISTORY, eps)
+    L = insights.learn()
+    assert L["dims"]["series"]["space"]["mult"] > L["dims"]["series"]["nature"]["mult"]
+    assert insights.mult("palette", "violet") > 1 > insights.mult("palette", "lime")
+    assert "hook 0" in L["top_hooks"] or "hook 2" in L["top_hooks"]
+    assert "Hooks that worked best" in insights.writer_notes()
