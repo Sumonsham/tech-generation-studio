@@ -65,5 +65,33 @@
       "fact"
     ],
     "hook_style": "a little-known detail"
+  },
+  {
+    "date": "2026-12-21T14:37+05:30",
+    "topic": "Avengers: Doomsday",
+    "url": "https://en.wikipedia.org/wiki/Avengers:_Doomsday",
+    "series": "cinema",
+    "title": "Avengers: Doomsday से जुड़ी जानकारी",
+    "hook": "आज जानिए एवेंजर्स: डूम्सडे के अनसुने तथ्य से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
+    "duration": 40.93,
+    "look": "royal/hex/zoom",
+    "mode": "auto",
+    "facebook_id": "1740152540967533",
+    "slot": "evening",
+    "story_id": "1718226369820833",
+    "photo_id": "122152350099060388",
+    "trending": true,
+    "facts": [
+      "आज जानिए एवेंजर्स: डूम्सडे के अनसुने तथ्य से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
+      "इस फिल्म ने दुनिया भर में 975 मिलियन डॉलर की कुल कमाई की है।",
+      "यह फिल्म 14 दिसंबर 2026 को प्रीमियर हुई और 18 दिसंबर को अमेरिका में रिलीज हुई।",
+      "इस फिल्म की शूटिंग अप्रैल से सितंबर 2025 तक इंग्लैंड और बहरीन में की गई थी।"
+    ],
+    "types": [
+      "stat",
+      "timeline",
+      "list"
+    ],
+    "hook_style": "an 'imagine...' picture"
   }
 ]
