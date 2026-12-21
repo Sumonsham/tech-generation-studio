@@ -274,7 +274,9 @@ def cmd_run(a):
         raise SystemExit(f"unknown mode {mode}")
     if not raqm_ok():
         raise SystemExit("Pillow has no RAQM support: Hindi text would be drawn wrongly. Install libraqm / libfribidi.")
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not a.mock:
+    # one video per slot: GitHub's schedule, its backups and the external cron (cron-job.org) may all start a
+    # run - only the first makes the video. A manual run with force=yes always makes one.
+    if os.environ.get("GITHUB_ACTIONS") and env("FORCE", "no").lower() not in ("yes", "true", "1") and not a.mock:
         n = now_ist()
         slot = "morning" if n.hour < 14 else "evening"
         done = [e for e in dedupe.history() if e.get("date", "").startswith(n.strftime("%Y-%m-%d"))

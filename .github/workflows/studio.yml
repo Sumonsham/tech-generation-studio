@@ -18,9 +18,13 @@ on:
         required: false
         default: "draft"
       series:
-        description: "optional: tech / science / space / inventions / engineering / nature"
+        description: "optional: tech / science / space / inventions / engineering / nature / cricket / cinema / history / geography / money / gk"
         required: false
         default: ""
+      force:
+        description: "yes = make a video even if this slot's video is already done"
+        required: false
+        default: "no"
 
 permissions:
   contents: write
@@ -61,6 +65,7 @@ jobs:
           # manual run: the mode typed in the box; scheduled run: PUBLISH_MODE variable if set, else LIVE (auto)
           PUBLISH_MODE: ${{ github.event.inputs.mode || vars.PUBLISH_MODE || 'auto' }}
           SERIES: ${{ github.event.inputs.series }}
+          FORCE: ${{ github.event.inputs.force || 'no' }}
         run: python -m studio run
 
       - name: Save history (so topics never repeat)
