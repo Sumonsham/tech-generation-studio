@@ -354,6 +354,29 @@ def _check(raw, article, scfg, page):
     return script, probs
 
 
+def image_post_from_scenes(script):
+    """The photo post always exists: if its own facts could not be proven, it is built from the video's
+    proven scenes (same facts, shown as an infographic)."""
+    pts = []
+    for sc in script["scenes"]:
+        txt = sc.get("text") or sc.get("label") or sc.get("answer") or sc.get("title") or ""
+        if sc["type"] == "stat" and sc.get("value"):
+            txt = f"{sc['value']} {sc.get('suffix', '')} - {sc.get('label', '')}".strip(" -")
+        txt = (txt or sc["narration"])[:70]
+        pts.append({"icon": sc.get("icon", "light-bulb"), "text": txt,
+                    "en": (sc.get("en") or "")[:80], "bn": (sc.get("bn") or "")[:80]})
+        if len(pts) == 3:
+            break
+    ip = script.setdefault("image_post", {})
+    ip.update({"points": pts, "headline": script.get("title", "")[:40],
+               "headline_en": script.get("thumb_text_en", ""), "headline_bn": "",
+               "caption": ip.get("caption") or script.get("description", ""),
+               "caption_en": ip.get("caption_en") or script.get("description_en", ""),
+               "caption_bn": ip.get("caption_bn") or script.get("description_bn", ""),
+               "icon": script["hook"].get("icon", "light-bulb"), "source_quotes": []})
+    log("  photo post built from the proven scenes")
+
+
 def safe_hook(script, article):
     """A hook that states no fact at all (nothing to prove) - used only if the written hook cannot be proven."""
     t = article["title"]
@@ -398,8 +421,8 @@ def write(article, series_key, page, extra_rules="", max_attempts=None):
     hard = [p for p in probs if not p.startswith("image_post") and "subtitle" not in p and "too " not in p]
     if hard:
         raise ValueError(f"facts could not be proven: {hard[:3]}")
-    if any(p.startswith("image_post") for p in probs):
-        script["image_post"]["points"] = []                       # no photo post rather than an unproven one
+    if any(p.startswith("image_post") for p in probs) or len((script.get("image_post") or {}).get("points", [])) < 3:
+        image_post_from_scenes(script)                           # rebuilt only from already-proven scenes
     # one AI fact-check; flagged scenes are dropped, a flagged hook is replaced - no rewriting loops
     for p in factcheck_ai(script, article["text"][:1500]):
         m = re.match(r"\s*scene (\d+)", p, re.I)
@@ -411,8 +434,10 @@ def write(article, series_key, page, extra_rules="", max_attempts=None):
         elif re.match(r"\s*hook", p, re.I):
             safe_hook(script, article)
         elif re.match(r"\s*image", p, re.I):
-            script["image_post"]["points"] = []
+            script["image_post"]["_rebuild"] = True
     script["scenes"] = [s for s in script["scenes"] if not s.pop("_drop", False)]
+    if script.get("image_post", {}).pop("_rebuild", False):
+        image_post_from_scenes(script)
     log(f"  script ready ({len(script['scenes'])} scenes)")
     return script
 
