@@ -5,31 +5,27 @@ drugs, weapons, religion/communal, politics, medical or financial advice, misinf
 engagement bait or clickbait in the words."""
 import re
 
-# Wikipedia categories / titles that we never make a video about
-TOPIC_BLOCK = [
-    "living people", "politic", "election", "religio", "hindu", "islam", "muslim", "christian", "sikh", "jain",
-    "temple", "mosque", "church", "caste", "communal", "riot", "terror", "war crime", "massacre", "genocide",
-    "murder", "suicide", "killing", "assassinat", "execution", "weapon", "firearm", "explosive", "bomb",
-    "drug", "narcotic", "cannabis", "alcohol", "tobacco", "sexual", "pornograph", "crime",
-    "disaster", "accidents", "shipwreck", "aviation accidents", "pandemic", "disease", "disorder", "medical",
-    "pharmac", "cancer", "gambling", "cryptocurrenc", "conspiracy", "pseudoscience", "paranormal", "abuse",
-    "controvers", "scandal", "deaths", "piracy", "file sharing", "file-sharing", "bittorrent", "torrent",
-    "shadow librar", "copyright infringement", "warez", "darknet", "dark web", "hacking", "hacker", "malware",
-    "surveillance", "national identification", "identity document", "government programmes", "government schemes",
-    "censorship", "lawsuit", "legal cases", "streaming service", "video on demand", "betting", "lottery",
-    "battles", "wars involving", "wars of", "invasion", "conquest", "partition of", "colonial", "independence movement",
-    "freedom fighters", "revolution", "rebellion", "disputed", "territorial dispute", "border dispute", "insurgen",
-    "kashmir conflict", "occupied", "separatis", "genocid", "slavery", "holocaust", "famine",
-    "sanctions", "political crisis", "coup", "money laundering", "tax evasion", "ponzi", "forex trading", "stock market crash",
+# EVERY topic is allowed (the owner's rule). Only what Meta never pays for and what is illegal stays out:
+HARD_BLOCK = [
+    "pornograph", "erotic", "adult film", "sex work", "prostitut", "terrorist attack", "terrorist organi",
+    "mass shooting", "suicide", "self-harm", "drug cartel", "drug traffick", "piracy", "warez", "shadow librar",
+    "bittorrent", "torrent site", "online gambling", "sports betting", "betting", "casino", "ponzi", "child abuse",
+    "sexual abuse", "rape",
 ]
+# Sensitive subjects ARE made, but the script gets extra care rules (neutral, no graphic detail, no opinion, no blame)
+SENSITIVE = [
+    "politic", "election", "religio", "temple", "mosque", "church", "caste", "war", "battle", "invasion", "military",
+    "crime", "murder", "death", "disaster", "accident", "pandemic", "disease", "medical", "controvers", "scandal",
+    "lawsuit", "riot", "conflict", "disput", "colonial", "partition", "revolution", "weapon", "nuclear",
+    "cryptocurrenc", "stock", "economy", "hacking", "surveillance", "living people",
+]
+TOPIC_BLOCK = HARD_BLOCK      # (old name kept for other modules)
+
 
 # words in the Hindi script / title / description that must not appear
 TEXT_BLOCK = [
-    # religion / communal / politics
-    "धर्म", "हिंदू", "हिन्दू", "मुस्लिम", "इस्लाम", "ईसाई", "मंदिर", "मस्जिद", "जाति", "दंगा", "चुनाव", "भाजपा",
-    "कांग्रेस",
-    # violence / gore / tragedy
-    "खून", "लाश", "हत्या", "आत्महत्या", "कत्ल", "क़त्ल", "आतंक", "बम", "हथियार", "बंदूक", "नरसंहार", "मौत का",
+    # graphic / hateful wording (topics are allowed; this kind of WORDING is not)
+    "खून से लथपथ", "लाश", "आत्महत्या", "कत्लेआम", "नरसंहार", "मौत का मंजर", "गद्दार", "देशद्रोही",
     # adult / drugs
     "सेक्स", "नशा", "ड्रग्स", "शराब", "गांजा",
     # advice
@@ -37,35 +33,31 @@ TEXT_BLOCK = [
     # misinformation / clickbait
     "षड्यंत्र", "साज़िश", "100% सच", "100 प्रतिशत सच", "शॉकिंग", "होश उड़", "यकीन नहीं होगा", "सरकार छुपा",
     "ट्रेडिंग करें", "फॉरेक्स", "मुनाफ़ा कमाएं", "पैसे डबल", "अमीर बनें", "अभी खरीदें", "अभी बेचें",
-    "अफेयर", "तलाक", "विवाद", "फिक्सिंग", "गिरफ्तार", "स्पॉयलर",
+    "अफेयर", "स्पॉयलर",
     # engagement bait (Meta demotes it)
     "कमेंट करें", "कमेंट करो", "शेयर करें", "शेयर करो", "लाइक करें", "लाइक करो", "टैग करें", "टैग करो",
     "1 लिखें", "हाँ लिखें", "yes लिखें", "comment करें", "share करें", "like करें", "tag करें",
 ]
-TEXT_BLOCK += ["ধর্ম", "হিন্দু", "মুসলিম", "মন্দির", "মসজিদ", "দাঙ্গা", "নির্বাচন", "খুন", "আত্মহত্যা", "বোমা",
-               "কমেন্ট করুন", "শেয়ার করুন", "লাইক করুন", "ট্যাগ করুন", "শকিং", "১০০% সত্যি"]
+TEXT_BLOCK += ["আত্মহত্যা", "কমেন্ট করুন", "শেয়ার করুন", "লাইক করুন", "ট্যাগ করুন", "শকিং", "১০০% সত্যি"]
 EN_BLOCK = ["comment below", "share this", "tag a friend", "like if", "shocking", "you won't believe", "100% true",
             "conspiracy", "guaranteed"]
 
 
-PEOPLE_BLOCK = ["controvers", "scandal", "arrest", "convicted", "allegation", "affair", "divorce", "match-fixing",
-                "match fixing", "doping", "banned", "lawsuit", "assault", "politician", "member of parliament",
-                "rajya sabha", "lok sabha", "political party", "adult film", "pornograph", "erotic"]
-
-
-def topic_ok(title, categories, intro="", people_ok=False):
-    blob = " ".join([title, *categories]).lower()
-    rules = TOPIC_BLOCK
-    if people_ok:                     # sports / film series: living people allowed, but never a risky person/topic
-        # a person's own categories (e.g. "Indian Hindus", "1988 births") are not the topic of the video
-        rules = [w for w in TOPIC_BLOCK if w not in ("living people", "deaths", "hindu", "islam", "muslim",
-                                                     "christian", "sikh", "jain", "rebellion", "pandemic")] + PEOPLE_BLOCK
-    for w in rules:
+def topic_ok(title, categories, intro="", people_ok=True):
+    """-> (allowed, why). Everything is allowed except HARD_BLOCK (checked on the title, the article's first
+    sentence and its categories). Use is_sensitive() to add the extra care rules."""
+    blob = " ".join([title, intro[:300], *categories]).lower()
+    for w in HARD_BLOCK:
         if w in blob:
-            return False, f"topic: '{w}'"
+            return False, f"not allowed: '{w}'"
     if re.match(r"^(list of|lists of|outline of|index of)", title.lower()):
         return False, "list article"
     return True, ""
+
+
+def is_sensitive(title, categories, intro=""):
+    blob = " ".join([title, intro[:300], *categories]).lower()
+    return [w for w in SENSITIVE if w in blob]
 
 
 def text_problems(text):

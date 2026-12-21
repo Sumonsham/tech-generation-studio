@@ -315,8 +315,9 @@ def factcheck_code(script, article_text):
             if not _num_supported(n, ipool | all_nums):
                 probs.append(f"image_post: number {n} is not in any source quote")
     h = script["hook"]
+    art_nums = numbers(article_text)
     for n in numbers(h["narration"] + " " + " ".join(h["lines"]) + " " + " ".join(script.get("thumb_text", []))):
-        if not _num_supported(n, all_nums):
+        if not _num_supported(n, all_nums | art_nums):
             probs.append(f"hook: number {n} is not in any source quote")
     return probs
 
@@ -371,6 +372,11 @@ def write(article, series_key, page, extra_rules="", max_attempts=None):
     scfg = cfg()["series"][series_key]
     lo, hi = cfg()["script"]["scenes"]
     min_scenes = max(3, lo - 1)
+    if article.get("sensitive"):
+        extra_rules += ("\nSENSITIVE TOPIC (" + ", ".join(article["sensitive"][:5]) + "): tell only neutral, verified facts "
+                        "(what, when, where, records, numbers); no graphic or violent details, no blame on any person, "
+                        "group, religion, party or country, no opinion, no prediction, respectful tone; for a person "
+                        "only career facts and achievements.")
     prompt = PROMPT.format(page=page, series_label=scfg["label"], n_scenes=f"{lo}-{hi}",
                            icons=", ".join(icon_names()), title=article["title"], text=article["text"][:15000],
                            extra=extra_rules)

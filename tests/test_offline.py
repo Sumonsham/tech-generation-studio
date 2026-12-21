@@ -42,7 +42,9 @@ def test_safety_blocks_bait_and_topics():
     assert safety.text_problems("वीडियो पसंद आए तो शेयर करें")
     assert safety.text_problems("एक शॉकिंग सच")
     assert not safety.text_problems("यह एल्बम बहुत पुराना है")       # 'बम' inside a word is fine
-    assert not safety.topic_ok("Some Actor", ["Living people"])[0]
+    assert safety.topic_ok("Some Actor", ["Living people"])[0]                  # every topic is allowed...
+    assert safety.is_sensitive("Some Actor", ["Living people"])                # ...with extra care rules
+    assert not safety.topic_ok("Library Genesis", ["Shadow libraries"])[0]     # except the hard list
     assert safety.topic_ok("Transistor", ["Semiconductor devices"])[0]
 
 

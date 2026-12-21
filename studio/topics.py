@@ -77,8 +77,8 @@ def _check(title, lang, used, min_chars, series_key=None):
     if len(a["text"]) < min_chars:
         log(f"  skip {title}: too short ({len(a['text'])} chars)")
         return None
-    people_ok = bool(cfg()["series"].get(series_key or "", {}).get("people_ok"))
-    ok, why = safety.topic_ok(a["title"], a["categories"], people_ok=people_ok)
+    ok, why = safety.topic_ok(a["title"], a["categories"], intro=a["text"][:300])
+    a["sensitive"] = safety.is_sensitive(a["title"], a["categories"], a["text"][:300])
     if not ok:
         log(f"  skip {title}: {why}")
         return None

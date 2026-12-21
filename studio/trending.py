@@ -75,18 +75,17 @@ EDITOR = """You are the editor of "{page}", a Hindi Facebook page of amazing FAC
 inventions, engineering and nature. Below are the topics people are searching for the most right now
 (Google Trends India + Wikipedia most-viewed, with search/view counts).
 
-Pick up to 8 topics that would make a great, SAFE fact video: things, places, discoveries, technologies, missions,
+Pick up to 8 topics for fact videos, for example: things, places, discoveries, technologies, missions,
 animals, natural phenomena, historic inventions, big structures, events in science/space/tech; CRICKET (tournaments,
 grounds, rules, records, a great player's career records) as series "cricket"; FILMS (a film, its making,
 box office, visual effects, awards, a famous actor's film records) as series "cinema"; HISTORY (ancient
 civilisations, monuments, old science, heritage sites) as "history"; GEOGRAPHY (rivers, mountains, oceans, islands,
 deserts, weather records, places) as "geography"; a country's currency or economy (value vs dollar, growth story, sectors) as "money";
 any other safe general-knowledge topic as "gk".
-NEVER pick: wars, battles, invasions, partition, freedom-struggle politics, disputed borders, gossip or a celebrity's private life, a controversy / scandal / court case / match-fixing, a TV show or
-song, a politician/party/election, religion, a crime, war, accident, disaster, death or any tragedy, a disease or
-medicine, betting/fantasy-sports/crypto/stock tips, adult content, piracy / torrent / shadow-library / hacking sites, government ID or
-schemes, a company or app as a brand (Google, YouTube, Hotstar...) unless it is a technology itself, or anything
-illegal. When in doubt, leave it out - an empty list is fine.
+Pick the topics people search MOST - any subject is fine (news, people, films, sports, games, places,
+history, politics facts, events), as long as a fact video can be made from Wikipedia.
+NEVER pick only these: gossip about someone's private life, adult content, betting / gambling / fantasy-sports
+tips, piracy / torrent / shadow-library sites, or anything illegal. Pick up to 8, most searched first.
 Give each pick the matching series key: {series_keys}.
 Answer only JSON: {{"picks": [{{"title": "exact title from the list", "series": "key", "why": "few words"}}]}}
 
