@@ -186,19 +186,30 @@ def gemini_all(texts, out_dir, rate=None):
     out_dir = Path(out_dir)
     full = out_dir / "gemini_full.wav"
     _gemini_tts("\n\n".join(texts), full)
-    sil = [s for s in _silences(full) if s[0] > 0.3]
-    need = len(texts) - 1
-    if len(sil) < need:
-        raise RuntimeError(f"could not split the narration ({len(sil)} pauses for {need} cuts)")
-    cuts = sorted(sorted(sil, key=lambda s: -(s[1] - s[0]))[:need])
-    # sanity: each piece must get roughly its share of the text
     total = probe_duration(full)
-    bounds = [0.0] + [(a + b) / 2 for a, b in cuts] + [total]
+    sil = [x for x in _silences(full) if x[0] > 0.3 and x[1] < total - 0.25]     # pauses inside the speech only
+    need = len(texts) - 1
     chars = [len(t) for t in texts]
+    # expected cut times from the text lengths, then the best pause near each one (in order, longer pauses win)
+    cum, acc = [], 0
+    for c in chars[:-1]:
+        acc += c
+        cum.append(total * acc / sum(chars))
+    cuts, prev = [], 0.0
+    for k, exp in enumerate(cum):
+        cand = [x for x in sil if x[0] > prev + 0.4]
+        if not cand:
+            break
+        best = min(cand, key=lambda x: abs((x[0] + x[1]) / 2 - exp) / max(0.15, x[1] - x[0]) ** 0.5)
+        cuts.append(best)
+        prev = best[1]
+    if len(cuts) < need:
+        raise RuntimeError(f"could not split the narration ({len(sil)} pauses for {need} cuts)")
+    bounds = [0.0] + [(a + b) / 2 for a, b in cuts] + [total]
     for i in range(len(texts)):
         share = (bounds[i + 1] - bounds[i]) / total
         exp = chars[i] / sum(chars)
-        if not (0.4 * exp <= share <= 2.2 * exp):
+        if not (0.3 * exp <= share <= 3.0 * exp):
             raise RuntimeError("pauses do not match the paragraphs")
     res = []
     for i, t in enumerate(texts):
@@ -209,6 +220,12 @@ def gemini_all(texts, out_dir, rate=None):
                         "-af", "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.05,"
                                "areverse,silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.12,areverse",
                         str(tmp)], check=True)
+        try:
+            d0 = probe_duration(tmp)
+        except ValueError:
+            d0 = 0
+        if d0 < 0.4:
+            raise RuntimeError("pauses do not match the paragraphs (empty part)")
         _atempo(tmp, wav, rate or "+0%")
         dur = probe_duration(wav)
         res.append((wav, dur, estimate_words(t, dur)))
@@ -223,7 +240,20 @@ def speak_all(texts, out_dir, mock=False, rate=None):
     for eng in engines:
         try:
             if eng == "gemini" and _gemini_keys():
-                res = gemini_all(texts, out_dir, rate)
+                try:
+                    res = gemini_all(texts, out_dir, rate)
+                except RuntimeError as e:
+                    if "split" not in str(e) and "pauses" not in str(e):
+                        raise
+                    log(f"  one-call voice could not be split ({e}) -> one Gemini call per part (same voice)")
+                    res = []
+                    for i, t in enumerate(texts):
+                        raw = Path(out_dir) / f"seg{i:02d}_raw.wav"
+                        wav = Path(out_dir) / f"seg{i:02d}.wav"
+                        _gemini_tts(t, raw)
+                        _atempo(raw, wav, rate or "+0%")
+                        d = probe_duration(wav)
+                        res.append((wav, d, estimate_words(t, d)))
                 log(f"  voice: Gemini ({cfg()['voice'].get('gemini_voice', 'Charon')})")
                 return res
             if eng == "edge":

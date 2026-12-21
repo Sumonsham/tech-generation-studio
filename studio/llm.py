@@ -24,13 +24,22 @@ def _extract_json(text):
         raise
 
 
+NO_THINKING_CFG = set()     # models that refuse the thinking setting
+
+
 def _gemini(prompt, key, model, temperature):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": temperature}}
-    r = requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=180)
+    gen = {"responseMimeType": "application/json", "temperature": temperature}
+    if model not in NO_THINKING_CFG:
+        gen["thinkingConfig"] = {"thinkingBudget": 1024}        # short thinking: fast answers, no 3-minute timeouts
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": gen}
+    r = requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=240)
+    if r.status_code == 400 and "thinking" in r.text.lower():
+        NO_THINKING_CFG.add(model)
+        gen.pop("thinkingConfig", None)
+        r = requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=240)
     if r.status_code != 200:
-        raise LLMError(f"gemini {model} {r.status_code}: {r.text[:200]}")
+        raise LLMError(f"gemini {model} {r.status_code}: {r.text[:600]}")
     js = r.json()
     parts = js["candidates"][0]["content"]["parts"]
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
@@ -79,7 +88,8 @@ def _groq(prompt, key, model, temperature):
     return out
 
 
-DEAD_KEYS = set()          # keys found broken in this run (wrong project / no permission / no free tier)
+DEAD_KEYS = set()
+EXHAUSTED = set()          # (key, model) whose quota is used up for this run          # keys found broken in this run (wrong project / no permission / no free tier)
 
 
 def ask_json(prompt, temperature=0.8):
@@ -93,7 +103,7 @@ def ask_json(prompt, temperature=0.8):
     last = None
     dead = DEAD_KEYS
     for fn, key, model in tries:
-        if key in dead:
+        if key in dead or (key, model) in EXHAUSTED:
             continue
         for attempt in range(3):
             try:
@@ -113,9 +123,17 @@ def ask_json(prompt, temperature=0.8):
                     break
                 if "429" in msg or "503" in msg:
                     m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", msg)
-                    wait = (int(m.group(1) or 0) * 60 + float(m.group(2)) + 2) if m else (30 if "groq" in msg else 20)
-                    if wait > 90:
-                        break                              # daily limit: next model
+                    rd = re.search(r'"retryDelay": "(\d+)s"', msg)
+                    if m:
+                        wait = int(m.group(1) or 0) * 60 + float(m.group(2)) + 2
+                    elif rd:
+                        wait = int(rd.group(1)) + 2
+                    else:
+                        wait = 30 if "groq" in msg else 15
+                    if "PerDay" in msg or "per day" in msg.lower() or wait > 90 or ("429" in msg and attempt == 1):
+                        EXHAUSTED.add((key, model))        # quota used up: go straight to the next model / key
+                        log(f"  -> {model} quota used up, next model")
+                        break
                     time.sleep(wait)
                     continue
                 break

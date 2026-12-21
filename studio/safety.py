@@ -91,6 +91,7 @@ def script_text(script):
     parts += [ip.get("headline", ""), ip.get("caption", "")] + [p.get("text", "") for p in ip.get("points", [])]
     parts += [script["hook"].get("en", ""), script["hook"].get("bn", "")]
     parts += [sc.get("en", "") + " " + sc.get("bn", "") for sc in script["scenes"]]
+    parts += [(script.get("seo") or {}).get("first_line", ""), " ".join((script.get("seo") or {}).get("search_terms", []))]
     parts += [script.get("description_en", ""), script.get("description_bn", ""), ip.get("caption_en", ""),
               ip.get("caption_bn", ""), ip.get("headline_en", ""), ip.get("headline_bn", "")]
     parts += [p.get("en", "") + " " + p.get("bn", "") for p in ip.get("points", [])]

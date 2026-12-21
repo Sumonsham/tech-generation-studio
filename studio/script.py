@@ -11,15 +11,11 @@ from .util import cfg, devanagari_ratio, log
 TYPES = ["stat", "fact", "compare", "timeline", "list", "reveal"]
 HOOK_STYLES = ["a surprising number", "a curious question", "an 'imagine...' picture", "a link to something in the viewer's pocket or home", "a then-vs-now contrast", "a little-known detail"]
 
+# Sign-offs: the channel name, never an ask (no "follow / like / share") - nothing a reviewer can call bait.
 CTAS = [
-    ("ऐसे ही रोचक तथ्यों के लिए {page} को फ़ॉलो करें।", "फ़ॉलो करें: {page}",
-     "Follow {page} for more amazing facts."),
-    ("रोज़ नई टेक और साइंस की बातें जानने के लिए {page} से जुड़े रहें।", "रोज़ नए तथ्य • {page}",
-     "Stay with {page} for new tech and science every day."),
-    ("ऐसी ही दिलचस्प जानकारी के लिए {page} को फ़ॉलो कर लीजिए।", "ऐसे और तथ्यों के लिए फ़ॉलो करें",
-     "Follow {page} for more interesting facts like this."),
-    ("अगला तथ्य और भी दिलचस्प होगा, {page} को फ़ॉलो करना न भूलें।", "अगला तथ्य जल्द • फ़ॉलो करें",
-     "The next fact is even better. Don't forget to follow {page}."),
+    ("यह था आज का तथ्य, {page} पर।", "{page} • रोज़ नया तथ्य", "That was today's fact, on {page}."),
+    ("मिलते हैं अगले तथ्य के साथ, {page} पर।", "अगला तथ्य जल्द", "See you with the next fact, on {page}."),
+    ("विज्ञान और दुनिया की ऐसी ही बातें, {page} पर।", "{page}", "More such stories of science and the world, on {page}."),
 ]
 
 PROMPT = """You are the head writer of "{page}", a Hindi Facebook page of science & technology facts.
@@ -50,7 +46,7 @@ HARD RULES
    no prediction, never advise buying, selling, trading or investing.
 6. Every hook/scene also has "en": a natural English subtitle and "bn": a natural Bengali (বাংলা) subtitle, both
    with exactly the same meaning as its narration (shown at the bottom of the video). Use 0-9 digits everywhere.
-7. Narration word counts: hook 14-22 words; each scene 14-24 words; total of hook + scenes 85-115 words.
+7. Narration word counts: hook 12-20 words; each scene 13-20 words; total of hook + scenes 75-100 words.
 8. {n_scenes} scenes, at least 3 DIFFERENT types, chosen from: stat, fact, compare, timeline, list.
    Use "stat" only for a striking number, "compare" only when the article gives TWO numbers of the same kind,
    "timeline" only for 3-4 dated events, "list" for 3 short points, "reveal" for a "guess first" moment: a short
@@ -93,7 +89,9 @@ OUTPUT: only JSON, exactly this shape:
  "thumb_text_en": "short English line",
  "description": "2 short Hindi sentences for the Facebook caption (no hashtags here)",
  "description_en": "the same 2 sentences in English", "description_bn": "the same 2 sentences in Bengali",
- "hashtags": ["3 to 5 relevant hashtags"]
+ "hashtags": ["5 hashtags: 1 topic, 1 Hindi, 2 niche, 1 broad like #Facts"],
+ "seo": {{"first_line": "Hindi caption first line (max 90 characters) starting with the main keyword, honest",
+         "search_terms": ["6 short phrases people type to find this, Hindi / English / Hinglish"]}}
 }}
 {extra}
 ARTICLE: {title}
@@ -113,7 +111,7 @@ Answer only JSON: {{"ok": true/false, "problems": [{{"part": "...", "why": "..."
 
 # ----------------------------------------------------------------------------- helpers
 DEV_DIGITS = str.maketrans("०१२३४५६७८९০১২৩৪৫৬৭৮৯", "01234567890123456789")
-BN_CTA = "এমন আরও তথ্যের জন্য {page} ফলো করুন।"
+BN_CTA = "আবার দেখা হবে নতুন তথ্যে, {page}-এ।"
 
 
 def norm(s):
@@ -252,11 +250,16 @@ def validate(sc_json, series_cfg, page):
         en = " ".join((h.get("en") or "").split()[:4]).rstrip(",.") if not en else en[:30].rsplit(" ", 1)[0]
     s["thumb_text_en"] = en
     s["hashtags"] = [("#" + x.lstrip("#")).replace(" ", "") for x in s.get("hashtags", []) if x][: cfg()["publish"]["hashtags_max"]]
+    if "#techgeneration" not in {t.lower() for t in s["hashtags"]}:
+        s["hashtags"].append("#TechGeneration")
+    seo = s.get("seo") if isinstance(s.get("seo"), dict) else {}
+    s["seo"] = {"first_line": str(seo.get("first_line") or "").strip()[:120],
+                "search_terms": [str(x).strip() for x in seo.get("search_terms", []) if str(x).strip()][:6]}
     words = len(h.get("narration", "").split()) + sum(len(x["narration"].split()) for x in sc_out)
-    if words > 130:
-        probs.append(f"too long: {words} words (max 115)")
-    if words < 60:
-        probs.append(f"too short: {words} words (min 85)")
+    if words > 112:
+        probs.append(f"too long: {words} words (max 100)")
+    if words < 55:
+        probs.append(f"too short: {words} words (min 75)")
     all_narr = " ".join([h.get("narration", "")] + [x["narration"] for x in sc_out])
     if devanagari_ratio(all_narr) < 0.75:
         probs.append("write the narration in Devanagari Hindi")
@@ -318,7 +321,7 @@ def factcheck_code(script, article_text):
     return probs
 
 
-def factcheck_ai(script):
+def factcheck_ai(script, lead=""):
     parts = []
     allq = []
     for i, sc in enumerate(script["scenes"]):
@@ -328,7 +331,7 @@ def factcheck_ai(script):
                      f"ON SCREEN: {visible_text(sc)}\nSOURCE: {' | '.join(sc['source_quotes'])}")
     h = script["hook"]
     parts.insert(0, f"PART hook\nHINDI: {h['narration']}\nENGLISH SUBTITLE: {h.get('en', '')}\n"
-                    f"ON SCREEN: {' / '.join(h['lines'])}\nSOURCE: {' | '.join(allq)}")
+                    f"ON SCREEN: {' / '.join(h['lines'])}\nSOURCE: {' | '.join(allq)} | ARTICLE LEAD: {lead[:1500]}")
     ip = script.get("image_post") or {}
     if ip:
         parts.append(f"PART image_post\nHINDI: {ip.get('headline', '')} / " + " / ".join(p['text'] for p in ip['points'])
@@ -350,35 +353,62 @@ def _check(raw, article, scfg, page):
     return script, probs
 
 
-def write(article, series_key, page, extra_rules="", max_attempts=6):
-    """Write -> check -> REPAIR (code fix, then AI fix of only the broken parts) -> check again ...
-    A fresh rewrite is the last resort. -> script dict that passed everything, or ValueError."""
+def safe_hook(script, article):
+    """A hook that states no fact at all (nothing to prove) - used only if the written hook cannot be proven."""
+    t = article["title"]
+    script["hook"].update({
+        "narration": f"आज जानिए {script.get('title') or t} से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
+        "en": f"Today: a few things about {t} that very few people know.",
+        "bn": f"আজ জানুন {t} নিয়ে এমন কিছু কথা, যা খুব কম মানুষ জানে।",
+        "lines": [script["hook"].get("lines", ["आज का तथ्य"])[0][:18], "कम लोग जानते हैं!"]})
+    log("  hook could not be proven -> neutral hook used")
+
+
+def write(article, series_key, page, extra_rules="", max_attempts=None):
+    """ONE script call. Then only cheap fixes: code repairs (drop what cannot be proven), at most ONE AI repair,
+    a neutral hook if the hook cannot be proven. -> script, or ValueError only if nothing usable is left."""
     from . import doctor
     scfg = cfg()["series"][series_key]
     lo, hi = cfg()["script"]["scenes"]
-    raw, probs, feedback = None, [], ""
-    for attempt in range(1, max_attempts + 1):
-        if raw is None or attempt == max_attempts:
-            prompt = PROMPT.format(page=page, series_label=scfg["label"], n_scenes=f"{lo}-{hi}",
-                                   icons=", ".join(icon_names()), title=article["title"], text=article["text"][:15000],
-                                   extra=(extra_rules + ("\nAVOID THESE PROBLEMS:\n" + feedback if feedback else "")))
-            raw = llm.ask_json(prompt, temperature=0.85 if attempt == 1 else 0.6)
-        else:
-            raw = doctor.repair_script(raw, probs, article)
+    min_scenes = max(3, lo - 1)
+    prompt = PROMPT.format(page=page, series_label=scfg["label"], n_scenes=f"{lo}-{hi}",
+                           icons=", ".join(icon_names()), title=article["title"], text=article["text"][:15000],
+                           extra=extra_rules)
+    raw = llm.ask_json(prompt, temperature=0.8)
+    script, probs = _check(raw, article, scfg, page)
+    if script is None or (probs and not all(p.startswith(("scene", "image_post", "hook")) for p in probs)):
+        raw = doctor.repair_script(raw, probs, article)            # the ONE AI repair
         script, probs = _check(raw, article, scfg, page)
-        if script is not None and probs and all(p.startswith(("scene", "image_post", "hook")) for p in probs):
-            left = doctor.prune(script, probs, article["text"], min_scenes=lo)
-            if not left:
-                probs = []
-        if script is not None and not probs:
-            ai = factcheck_ai(script)
-            probs = [f"fact-check: {p}" for p in ai]
-        if script is not None and not probs:
-            log(f"  script OK (attempt {attempt})")
-            return script
-        log(f"  script attempt {attempt}: {len(probs)} problem(s) -> repairing: {probs[:3]}")
-        feedback = "\n".join(f"- {p}" for p in probs[:12])
-    raise ValueError(f"script could not be repaired: {probs[:5]}")
+        if script is None:
+            raise ValueError(f"unusable script: {probs[:3]}")
+    if probs:
+        probs = doctor.prune(script, probs, article["text"], min_scenes=min_scenes)
+    if any(p.startswith("hook") for p in probs):
+        safe_hook(script, article)
+        probs = factcheck_code(script, article["text"])
+    ok, bad = safety.check_script(script)
+    if not ok:
+        raise ValueError(f"policy words: {bad}")
+    hard = [p for p in probs if not p.startswith("image_post") and "subtitle" not in p and "too " not in p]
+    if hard:
+        raise ValueError(f"facts could not be proven: {hard[:3]}")
+    if any(p.startswith("image_post") for p in probs):
+        script["image_post"]["points"] = []                       # no photo post rather than an unproven one
+    # one AI fact-check; flagged scenes are dropped, a flagged hook is replaced - no rewriting loops
+    for p in factcheck_ai(script, article["text"][:1500]):
+        m = re.match(r"\s*scene (\d+)", p, re.I)
+        if m and len(script["scenes"]) > min_scenes:
+            k = int(m.group(1)) - 1
+            if 0 <= k < len(script["scenes"]):
+                log(f"  fact-check: dropped scene {k + 1} ({p[:80]})")
+                script["scenes"][k]["_drop"] = True
+        elif re.match(r"\s*hook", p, re.I):
+            safe_hook(script, article)
+        elif re.match(r"\s*image", p, re.I):
+            script["image_post"]["points"] = []
+    script["scenes"] = [s for s in script["scenes"] if not s.pop("_drop", False)]
+    log(f"  script ready ({len(script['scenes'])} scenes)")
+    return script
 
 
 TRANSLIT = """These words appear inside Hindi narration that will be read aloud by a Hindi voice. Write each one in

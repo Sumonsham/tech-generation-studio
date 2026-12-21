@@ -6,6 +6,11 @@ on:
     # Facebook for exactly 09:30 / 19:30 IST (config: publish.times_ist), so GitHub's delays never change the time.
     - cron: "11 2 * * *"
     - cron: "41 12 * * *"
+    # backups: GitHub sometimes skips a scheduled run. A backup does nothing if that slot's video is already done.
+    - cron: "43 2 * * *"
+    - cron: "9 3 * * *"
+    - cron: "7 13 * * *"
+    - cron: "29 13 * * *"
   workflow_dispatch:
     inputs:
       mode:

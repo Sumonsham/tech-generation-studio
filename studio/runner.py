@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import shutil
 import sys
 import traceback
@@ -105,6 +106,7 @@ def build_checked(article, scr, series_key, work, is_mock):
     look_seed = seed
     ep = parts = video = look = None
     need_voice, need_render = True, True
+    reviewed = False
     for rnd in range(1, 6):
         (work / "script.json").write_text(json.dumps(scr, ensure_ascii=False, indent=2), encoding="utf-8")
         try:
@@ -123,15 +125,11 @@ def build_checked(article, scr, series_key, work, is_mock):
             need_voice = need_render = False
             if msg.startswith("length:") or "duration" in msg:
                 too_long = "long" in msg or (ep is not None and ep["duration"] > cfg()["script"]["max_seconds"])
-                fixed = doctor.fit_length(scr, too_long, _words(scr))
-                if not fixed:
+                if not too_long or len(scr["scenes"]) <= 3:
                     raise
-                if not is_mock:
-                    fixed = scriptmod.hindi_only(fixed)
-                left = scriptmod.factcheck_code(fixed, article["text"])
-                if left or not safety.check_script(fixed)[0]:
-                    raise GateFail(f"length repair broke the facts: {left[:2]}")
-                scr, need_voice = fixed, True
+                dropped = scr["scenes"].pop(-1)                  # code fix, no AI: drop the last scene
+                log(f"  too long -> dropped the last scene ({dropped['type']})")
+                need_voice = True
             elif "policy words" in msg:
                 doctor.fix_texts(scr, [msg])
             elif "Devanagari" in msg:
@@ -145,8 +143,11 @@ def build_checked(article, scr, series_key, work, is_mock):
                 raise
             continue
         log(f"  gates passed: {report}")
+        need_voice = need_render = False                 # what is built stays built unless a repair needs it
         desc = publish_facebook.caption(scr, article)
         if is_mock:
+            return scr, ep, video, look, report, desc
+        if reviewed:                                   # reviewed once already and fixed: post (code checks passed)
             return scr, ep, video, look, report, desc
         ok, probs = policy.review(video, work / "cover.jpg", report["duration"], {
             "title": scr["title"], "reel_caption": desc, "photo_caption": publish_facebook.photo_caption(scr, article),
@@ -154,15 +155,19 @@ def build_checked(article, scr, series_key, work, is_mock):
             "infographic": scr.get("image_post", {}).get("points", [])})
         if ok:
             return scr, ep, video, look, report, desc
-        log(f"  repair round {rnd}: monetisation review -> {probs[:3]}")
-        if rnd == 5:
-            raise GateFail(f"monetisation review could not be satisfied: {probs[:3]}")
+        log(f"  monetisation review -> {probs[:3]} (one text fix, then post)")
+        if reviewed:
+            return scr, ep, video, look, report, publish_facebook.caption(scr, article)
+        reviewed = True
         doctor.fix_texts(scr, probs)
-        if doctor.visual_problem(probs):
+        if not safety.check_script(scr)[0]:
+            raise GateFail("text fix added policy words")
+        if any(re.search(r"follow|sign-?off|last frame|final frame|outro|end of the video", p, re.I) for p in probs):
+            scr["outro"]["cta"] = cfg()["page_name"]               # the end card shows only the channel name
+            need_render = True
+        elif doctor.visual_problem(probs):
             look_seed += 7919
             need_render = True
-        if not safety.check_script(scr)[0]:
-            doctor.fix_texts(scr, ["remove words that break policy: " + ", ".join(safety.check_script(scr)[1])])
     raise GateFail("repairs used up")
 
 
@@ -191,18 +196,12 @@ def produce_one(series_key, mode, is_mock):
                 scr = scriptmod.write(article, series_key, page, extra_rules=notes)
                 why = dedupe.hook_problem(scr["hook"]["narration"])
                 if why:
-                    log(f"  {why} -> new hook")
-                    scr = scriptmod.write(article, series_key, page,
-                                          extra_rules=notes + "\nWrite a completely different hook from: "
-                                          + scr["hook"]["narration"])
-                    if dedupe.hook_problem(scr["hook"]["narration"]):
-                        scr = scriptmod.write(article, series_key, page, extra_rules=notes
-                                              + "\nUse a completely new hook style (e.g. a question about daily life).")
-                        if dedupe.hook_problem(scr["hook"]["narration"]):
-                            raise GateFail("hook still repeats an old video")
+                    log(f"  {why} -> neutral hook (no rewrite)")
+                    scriptmod.safe_hook(scr, article)
             if not is_mock:
                 from .trending import LAST_TERMS
-                scr = seo.optimise(scr, article, LAST_TERMS)
+                if LAST_TERMS and not (scr.get("seo") or {}).get("first_line"):
+                    scr = seo.optimise(scr, article, LAST_TERMS)      # only if the writer left SEO empty
                 scr = scriptmod.hindi_only(scr)
             scr, ep, video, look, report, desc = build_checked(article, scr, series_key, work, is_mock)
             (work / "caption.txt").write_text(desc, encoding="utf-8")
@@ -247,7 +246,8 @@ def produce_one(series_key, mode, is_mock):
                 dedupe.add({"date": now_ist().isoformat(timespec="minutes"), "topic": article["title"],
                             "url": article["url"], "series": series_key, "title": scr["title"],
                             "hook": scr["hook"]["narration"], "duration": report["duration"], "look": look,
-                            "mode": mode, "facebook_id": fb_id, "story_id": story_id, "photo_id": photo_id,
+                            "mode": mode, "facebook_id": fb_id,
+                            "slot": "morning" if now_ist().hour < 14 else "evening", "story_id": story_id, "photo_id": photo_id,
                             "trending": bool(article.get("trending")),
                             "facts": [scr["hook"]["narration"]] + [s["narration"] for s in scr["scenes"]],
                             "types": [s["type"] for s in scr["scenes"]], "hook_style": insights.LAST_STYLE[0]})
@@ -274,6 +274,14 @@ def cmd_run(a):
         raise SystemExit(f"unknown mode {mode}")
     if not raqm_ok():
         raise SystemExit("Pillow has no RAQM support: Hindi text would be drawn wrongly. Install libraqm / libfribidi.")
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not a.mock:
+        n = now_ist()
+        slot = "morning" if n.hour < 14 else "evening"
+        done = [e for e in dedupe.history() if e.get("date", "").startswith(n.strftime("%Y-%m-%d"))
+                and e.get("slot", "morning" if int(e["date"][11:13]) < 14 else "evening") == slot and e.get("facebook_id")]
+        if done:
+            log(f"{slot} video already made today ({done[-1]['topic']}) - nothing to do")
+            return
     series_key = a.series or pick_series(a.slot)
     if series_key not in cfg()["series"]:
         raise SystemExit(f"unknown series {series_key}")

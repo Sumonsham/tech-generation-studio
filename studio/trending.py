@@ -104,7 +104,11 @@ def trending_picks(used):
         return []
     lines, score = [], {}
     try:
-        for t, v in wiki_top("en", 1, tcfg.get("wiki_top_n", 200)):
+        try:
+            top = wiki_top("en", 1, tcfg.get("wiki_top_n", 200))
+        except Exception:
+            top = wiki_top("en", 2, tcfg.get("wiki_top_n", 200))     # yesterday's list is published a few hours late
+        for t, v in top:
             if t.lower() not in used:
                 lines.append(f"[wikipedia {v} views] {t}")
                 score[t] = v
