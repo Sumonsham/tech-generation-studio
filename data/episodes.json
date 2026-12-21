@@ -64,7 +64,8 @@
       "stat",
       "fact"
     ],
-    "hook_style": "a little-known detail"
+    "hook_style": "a little-known detail",
+    "slot_key": "2026-12-21-morning"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -92,6 +93,7 @@
       "timeline",
       "list"
     ],
-    "hook_style": "an 'imagine...' picture"
+    "hook_style": "an 'imagine...' picture",
+    "slot_key": "2026-12-21-evening"
   }
 ]

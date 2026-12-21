@@ -25,6 +25,10 @@ on:
         description: "yes = make a video even if this slot's video is already done"
         required: false
         default: "no"
+      now:
+        description: "yes = post right away (no = schedule for the next 09:30 / 19:30)"
+        required: false
+        default: "no"
 
 permissions:
   contents: write
@@ -66,6 +70,7 @@ jobs:
           PUBLISH_MODE: ${{ github.event.inputs.mode || vars.PUBLISH_MODE || 'auto' }}
           SERIES: ${{ github.event.inputs.series }}
           FORCE: ${{ github.event.inputs.force || 'no' }}
+          PUBLISH_NOW: ${{ github.event.inputs.now || 'no' }}
         run: python -m studio run
 
       - name: Save history (so topics never repeat)

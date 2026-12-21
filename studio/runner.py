@@ -30,24 +30,34 @@ def pick_series(slot=None):
     forced = env("SERIES")
     if forced:
         return forced
-    n = now_ist()
-    slot = slot or ("morning" if n.hour < 14 else "evening")
-    plan = cfg()["weekly_plan"][DAYS[n.weekday()]]
+    at, nslot = next_slot()
+    slot = slot or nslot
+    plan = cfg()["weekly_plan"][DAYS[at.weekday()]]
     return insights.adjust_series(plan[0] if slot == "morning" else plan[-1])
 
 
-def publish_slot():
-    """The next exact posting time (IST) between 12 minutes and 3 hours from now, or None = post right away."""
+def next_slot():
+    """The next posting time (IST) at least 25 minutes away -> (datetime, 'morning'|'evening').
+    Every run, early or late (GitHub sometimes starts hours late), makes the video for THIS slot and schedules it
+    on Facebook for exactly that time - so a late run can never post at the wrong time."""
     n = now_ist()
-    for hm in cfg()["publish"].get("times_ist", []):
+    cands = []
+    for i, hm in enumerate(cfg()["publish"].get("times_ist", [])):
         h, m = map(int, hm.split(":"))
-        for day in (0, 1):
+        for day in (0, 1, 2):
             at = (n + dt.timedelta(days=day)).replace(hour=h, minute=m, second=0, microsecond=0)
-            if dt.timedelta(minutes=12) <= at - n <= dt.timedelta(hours=3):
-                publish_slot.last = at
-                return at
-    publish_slot.last = None
-    return None
+            if at - n >= dt.timedelta(minutes=25):
+                cands.append((at, "morning" if h < 14 else "evening"))
+    return min(cands)
+
+
+def publish_slot():
+    """Exact Facebook publish time for this run, or None = post right away (PUBLISH_NOW=yes)."""
+    if env("PUBLISH_NOW", "no").lower() in ("yes", "true", "1"):
+        publish_slot.last = None
+        return None
+    publish_slot.last = next_slot()[0]
+    return publish_slot.last
 
 
 publish_slot.last = None
@@ -221,8 +231,8 @@ def produce_one(series_key, mode, is_mock):
                 if x.get("story", True):
                     try:
                         at = publish_slot.last
-                        if at and at > now_ist():                # the Story goes up right after the Reel is live
-                            wait = (at - now_ist()).total_seconds() + 90
+                        wait = (at - now_ist()).total_seconds() + 90 if at else 0
+                        if 0 < wait <= 140 * 60:                 # the Story goes up right after the Reel is live
                             log(f"  waiting {wait / 60:.0f} min to post the Story after the Reel goes live")
                             import time
                             time.sleep(max(0, wait))
@@ -247,7 +257,11 @@ def produce_one(series_key, mode, is_mock):
                             "url": article["url"], "series": series_key, "title": scr["title"],
                             "hook": scr["hook"]["narration"], "duration": report["duration"], "look": look,
                             "mode": mode, "facebook_id": fb_id,
-                            "slot": "morning" if now_ist().hour < 14 else "evening", "story_id": story_id, "photo_id": photo_id,
+                            "slot": next_slot()[1] if not publish_slot.last else
+                            ("morning" if publish_slot.last.hour < 14 else "evening"),
+                            "slot_key": (f"{publish_slot.last:%Y-%m-%d}-"
+                                         f"{'morning' if publish_slot.last.hour < 14 else 'evening'}")
+                            if publish_slot.last else None, "story_id": story_id, "photo_id": photo_id,
                             "trending": bool(article.get("trending")),
                             "facts": [scr["hook"]["narration"]] + [s["narration"] for s in scr["scenes"]],
                             "types": [s["type"] for s in scr["scenes"]], "hook_style": insights.LAST_STYLE[0]})
@@ -277,13 +291,13 @@ def cmd_run(a):
     # one video per slot: GitHub's schedule, its backups and the external cron (cron-job.org) may all start a
     # run - only the first makes the video. A manual run with force=yes always makes one.
     if os.environ.get("GITHUB_ACTIONS") and env("FORCE", "no").lower() not in ("yes", "true", "1") and not a.mock:
-        n = now_ist()
-        slot = "morning" if n.hour < 14 else "evening"
-        done = [e for e in dedupe.history() if e.get("date", "").startswith(n.strftime("%Y-%m-%d"))
-                and e.get("slot", "morning" if int(e["date"][11:13]) < 14 else "evening") == slot and e.get("facebook_id")]
+        at, slot = next_slot()
+        key = f"{at:%Y-%m-%d}-{slot}"
+        done = [e for e in dedupe.history() if e.get("slot_key") == key and e.get("facebook_id")]
         if done:
-            log(f"{slot} video already made today ({done[-1]['topic']}) - nothing to do")
+            log(f"the {slot} video for {at:%d %b} is already made ({done[-1]['topic']}) - nothing to do")
             return
+        log(f"making the {slot} video for {at:%d %b %H:%M} IST")
     series_key = a.series or pick_series(a.slot)
     if series_key not in cfg()["series"]:
         raise SystemExit(f"unknown series {series_key}")
