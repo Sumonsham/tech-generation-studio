@@ -57,7 +57,9 @@ def topic_ok(title, categories, intro="", people_ok=False):
     blob = " ".join([title, *categories]).lower()
     rules = TOPIC_BLOCK
     if people_ok:                     # sports / film series: living people allowed, but never a risky person/topic
-        rules = [w for w in TOPIC_BLOCK if w not in ("living people", "deaths")] + PEOPLE_BLOCK
+        # a person's own categories (e.g. "Indian Hindus", "1988 births") are not the topic of the video
+        rules = [w for w in TOPIC_BLOCK if w not in ("living people", "deaths", "hindu", "islam", "muslim",
+                                                     "christian", "sikh", "jain", "rebellion", "pandemic")] + PEOPLE_BLOCK
     for w in rules:
         if w in blob:
             return False, f"topic: '{w}'"

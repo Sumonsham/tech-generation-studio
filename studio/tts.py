@@ -97,11 +97,10 @@ def speak(text, out_dir, name, mock=False, rate=None, gtts_only=False):
 
 
 # ---------------------------------------------------------------------------- Gemini TTS (Indian male narrator)
-GEMINI_STYLE = ("Speak ONLY in Hindi. Read the following as a warm, confident Indian male documentary narrator (like a "
-                "popular Indian science YouTuber): natural Indian Hindi accent and pronunciation for every word, "
-                "never switch to an English accent, read all numbers and years in Hindi words, lively but not "
-                "shouting, steady pace. Leave a clear pause of about one second between paragraphs. Do not add, "
-                "skip or translate any words.\n\n")
+GEMINI_STYLE = ("Read aloud in Hindi, in the voice of a warm, confident Indian male documentary narrator (natural "
+                "Indian Hindi pronunciation, numbers spoken in Hindi, steady lively pace, a one-second pause between "
+                "paragraphs):\n\n")
+GEMINI_STYLE_MIN = "Say in Hindi, as a warm Indian male narrator:\n\n"
 
 
 class VoiceError(Exception):
@@ -126,7 +125,8 @@ def _gemini_tts(text, out_wav):
     for key in [k for k in _gemini_keys() if k not in DEAD_KEYS]:
         for model in v.get("gemini_models", ["gemini-2.5-flash-preview-tts"]):
             for attempt in range(4):
-                body = {"contents": [{"parts": [{"text": GEMINI_STYLE + text}]}],
+                style = GEMINI_STYLE if attempt == 0 else GEMINI_STYLE_MIN
+                body = {"contents": [{"parts": [{"text": style + text}]}],
                         "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {
                             "prebuiltVoiceConfig": {"voiceName": v.get("gemini_voice", "Charon")}}}}}
                 r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -144,7 +144,9 @@ def _gemini_tts(text, out_wav):
                                     "-i", raw, "-ar", str(SR), str(out_wav)], check=True)
                     Path(raw).unlink()
                     return out_wav
-                last = f"{model} {r.status_code}: {r.text[:200]}"
+                last = f"{model} {r.status_code}: {' '.join(r.text.split())[:240]}"
+                if r.status_code == 400 and "generate text" in r.text:
+                    continue                                     # retry with the shorter TTS instruction
                 if r.status_code == 403:
                     DEAD_KEYS.add(key)
                     break
@@ -195,16 +197,35 @@ def gemini_all(texts, out_dir, rate=None):
     for c in chars[:-1]:
         acc += c
         cum.append(total * acc / sum(chars))
-    cuts, prev = [], 0.0
-    for k, exp in enumerate(cum):
-        cand = [x for x in sil if x[0] > prev + 0.4]
-        if not cand:
-            break
-        best = min(cand, key=lambda x: abs((x[0] + x[1]) / 2 - exp) / max(0.15, x[1] - x[0]) ** 0.5)
-        cuts.append(best)
-        prev = best[1]
-    if len(cuts) < need:
-        raise RuntimeError(f"could not split the narration ({len(sil)} pauses for {need} cuts)")
+    # best ordered set of pauses: close to the expected cut times, longer pauses preferred (dynamic programming)
+    P = len(sil)
+    if P < need:
+        raise RuntimeError(f"could not split the narration ({P} pauses for {need} cuts)")
+    mids = [(x[0] + x[1]) / 2 for x in sil]
+
+    def cost(p, k):
+        return ((mids[p] - cum[k]) / max(1.0, total * 0.08)) ** 2 - 0.8 * min(1.0, sil[p][1] - sil[p][0])
+
+    INF = float("inf")
+    best = [[INF] * P for _ in range(need)]
+    back = [[-1] * P for _ in range(need)]
+    for p in range(P):
+        best[0][p] = cost(p, 0)
+    for k in range(1, need):
+        run, arg = INF, -1
+        for p in range(P):
+            if p - 1 >= 0 and best[k - 1][p - 1] < run:
+                run, arg = best[k - 1][p - 1], p - 1
+            if arg >= 0:
+                best[k][p] = run + cost(p, k)
+                back[k][p] = arg
+    end = min(range(P), key=lambda p: best[need - 1][p])
+    if best[need - 1][end] == INF:
+        raise RuntimeError("could not split the narration (no ordered pauses)")
+    idx = [end]
+    for k in range(need - 1, 0, -1):
+        idx.append(back[k][idx[-1]])
+    cuts = [sil[p] for p in reversed(idx)]
     bounds = [0.0] + [(a + b) / 2 for a, b in cuts] + [total]
     for i in range(len(texts)):
         share = (bounds[i + 1] - bounds[i]) / total
@@ -247,7 +268,10 @@ def speak_all(texts, out_dir, mock=False, rate=None):
                         raise
                     log(f"  one-call voice could not be split ({e}) -> one Gemini call per part (same voice)")
                     res = []
+                    import time as _t
                     for i, t in enumerate(texts):
+                        if i:
+                            _t.sleep(21)                         # free tier: about 3 voice requests per minute
                         raw = Path(out_dir) / f"seg{i:02d}_raw.wav"
                         wav = Path(out_dir) / f"seg{i:02d}.wav"
                         _gemini_tts(t, raw)

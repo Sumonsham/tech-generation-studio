@@ -100,7 +100,7 @@ voice:
   # সবসময় Gemini-র ভারতীয় হিন্দি পুরুষ ন্যারেটর কণ্ঠ। একটা ভিডিওতে কখনো দুই কণ্ঠ মেশে না।
   engines: ["gemini"]          # শুধু Gemini ভারতীয় পুরুষ কণ্ঠ; না পেলে সেই রানে ভিডিও যায় না, পরের রানে আবার চেষ্টা
   gemini_voice: "Charon"       # পুরুষ কণ্ঠ: Charon (গম্ভীর, তথ্যবহুল) · Orus (দৃঢ়) · Fenrir (উত্তেজিত) · Iapetus (পরিষ্কার) · Puck (প্রাণবন্ত)
-  gemini_models: ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts", "gemini-2.5-pro-preview-tts"]
+  gemini_models: ["gemini-2.5-flash-preview-tts"]
   name: "hi-IN-MadhurNeural"   # edge-tts ব্যাকআপ (পুরুষ)
   rate: "+8%"
   pitch: "+0Hz"
