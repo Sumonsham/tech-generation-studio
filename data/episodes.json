@@ -67,16 +67,16 @@
     "hook_style": "a little-known detail",
     "slot_key": "2026-12-21-morning",
     "stats": {
-      "blue_reels_play_count": 3,
-      "fb_reels_total_plays": 4,
-      "post_video_avg_time_watched": 38291,
+      "blue_reels_play_count": 4,
+      "fb_reels_total_plays": 5,
+      "post_video_avg_time_watched": 28974,
       "post_video_followers": 0,
       "post_video_social_actions": 1,
       "fb_reels_replay_count": 1,
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-22T14:17+05:30"
+    "stats_at": "2026-12-23T01:08+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-22T14:17+05:30"
+    "stats_at": "2026-12-23T01:08+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -145,7 +145,18 @@
       "list",
       "reveal"
     ],
-    "hook_style": "a then-vs-now contrast"
+    "hook_style": "a then-vs-now contrast",
+    "stats": {
+      "blue_reels_play_count": 1,
+      "fb_reels_total_plays": 1,
+      "post_video_avg_time_watched": 1337,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 0,
+      "video_status": "ready",
+      "length": 41.766
+    },
+    "stats_at": "2026-12-23T01:08+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -175,5 +186,36 @@
       "reveal"
     ],
     "hook_style": "a link to something in the viewer's pocket or home"
+  },
+  {
+    "date": "2026-12-23T01:15+05:30",
+    "topic": "Lance Henriksen",
+    "url": "https://en.wikipedia.org/wiki/Lance_Henriksen",
+    "series": "cinema",
+    "title": "अभिनेता लांस हेनरिक्सन से जुड़ा एक तथ्य",
+    "hook": "हॉलीवुड के मशहूर अभिनेता लांस हेनरिक्सन 30 साल की उम्र तक पढ़ना भी नहीं जानते थे।",
+    "duration": 43.87,
+    "look": "ruby/grid/rise",
+    "mode": "auto",
+    "facebook_id": "1205794478672972",
+    "slot": "morning",
+    "slot_key": "2026-12-23-morning",
+    "story_id": "1510113264427127",
+    "photo_id": "122152512441060388",
+    "trending": true,
+    "facts": [
+      "हॉलीवुड के मशहूर अभिनेता लांस हेनरिक्सन 30 साल की उम्र तक पढ़ना भी नहीं जानते थे।",
+      "हेनरिक्सन ने केवल पहली कक्षा की पढ़ाई पूरी की थी और उसके बाद उन्होंने स्कूल छोड़ दिया था।",
+      "क्या आप जानते हैं कि उन्होंने अपना पहला अभिनय रोल कैसे हासिल किया? थिएटर का सेट बनाकर।",
+      "उन्होंने 1986 में एलियंस में काम किया, 1994 में सैटर्न अवार्ड जीता और 2023 में रिटायर हुए।",
+      "टीवी सीरीज मिलेनियम में बेहतरीन अभिनय के लिए उन्हें लगातार 3 गोल्डन ग्लोब नॉमिनेशन मिले थे।"
+    ],
+    "types": [
+      "stat",
+      "reveal",
+      "timeline",
+      "fact"
+    ],
+    "hook_style": "a surprising number"
   }
 ]
