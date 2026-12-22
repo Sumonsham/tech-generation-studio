@@ -65,7 +65,18 @@
       "fact"
     ],
     "hook_style": "a little-known detail",
-    "slot_key": "2026-12-21-morning"
+    "slot_key": "2026-12-21-morning",
+    "stats": {
+      "blue_reels_play_count": 3,
+      "fb_reels_total_plays": 4,
+      "post_video_avg_time_watched": 38291,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 1,
+      "video_status": "ready",
+      "length": 48.533
+    },
+    "stats_at": "2026-12-22T06:11+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
