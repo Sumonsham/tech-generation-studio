@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-22T06:11+05:30"
+    "stats_at": "2026-12-22T14:17+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -105,7 +105,18 @@
       "list"
     ],
     "hook_style": "an 'imagine...' picture",
-    "slot_key": "2026-12-21-evening"
+    "slot_key": "2026-12-21-evening",
+    "stats": {
+      "blue_reels_play_count": 2,
+      "fb_reels_total_plays": 3,
+      "post_video_avg_time_watched": 24463,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 1,
+      "video_status": "ready",
+      "length": 40.928
+    },
+    "stats_at": "2026-12-22T14:17+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -135,5 +146,34 @@
       "reveal"
     ],
     "hook_style": "a then-vs-now contrast"
+  },
+  {
+    "date": "2026-12-22T14:38+05:30",
+    "topic": "Avengers: Secret Wars",
+    "url": "https://en.wikipedia.org/wiki/Avengers:_Secret_Wars",
+    "series": "cinema",
+    "title": "मार्वल की फिल्म अवेंजर्स सीक्रेट वॉर्स की जानकारी",
+    "hook": "आपकी जेब में रखे फोन पर मार्वल फिल्में देखने वालों के लिए 1 बड़ा ऐलान हुआ है।",
+    "duration": 38.23,
+    "look": "violet/rings/zoom",
+    "mode": "auto",
+    "facebook_id": "918392641333127",
+    "slot": "evening",
+    "slot_key": "2026-12-22-evening",
+    "story_id": "29861025090199409",
+    "photo_id": "122152466745060388",
+    "trending": true,
+    "facts": [
+      "आपकी जेब में रखे फोन पर मार्वल फिल्में देखने वालों के लिए 1 बड़ा ऐलान हुआ है।",
+      "अवेंजर्स सीक्रेट वॉर्स मार्वल सिनेमैटिक यूनिवर्स यानी एमसीयू की 40वीं फीचर फिल्म बनने जा रही है।",
+      "यह बहुप्रतीक्षित फिल्म एमसीयू के फेज 6 और द मल्टीवर्स सागा का आधिकारिक समापन करेगी।",
+      "फिल्म में रॉबर्ट डाउनी जूनियर कौन सा किरदार निभाएंगे? वे विक्टर वॉन डूम यानी डॉक्टर डूम बनेंगे।"
+    ],
+    "types": [
+      "stat",
+      "fact",
+      "reveal"
+    ],
+    "hook_style": "a link to something in the viewer's pocket or home"
   }
 ]
