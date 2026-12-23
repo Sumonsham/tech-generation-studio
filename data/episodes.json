@@ -67,16 +67,16 @@
     "hook_style": "a little-known detail",
     "slot_key": "2026-12-21-morning",
     "stats": {
-      "blue_reels_play_count": 4,
-      "fb_reels_total_plays": 5,
-      "post_video_avg_time_watched": 28974,
+      "blue_reels_play_count": 5,
+      "fb_reels_total_plays": 6,
+      "post_video_avg_time_watched": 23414,
       "post_video_followers": 0,
       "post_video_social_actions": 1,
       "fb_reels_replay_count": 1,
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-23T04:41+05:30"
+    "stats_at": "2026-12-23T14:13+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-23T04:41+05:30"
+    "stats_at": "2026-12-23T14:13+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-23T04:41+05:30"
+    "stats_at": "2026-12-23T14:13+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -185,7 +185,18 @@
       "fact",
       "reveal"
     ],
-    "hook_style": "a link to something in the viewer's pocket or home"
+    "hook_style": "a link to something in the viewer's pocket or home",
+    "stats": {
+      "blue_reels_play_count": 0,
+      "fb_reels_total_plays": 0,
+      "post_video_avg_time_watched": 0,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 0,
+      "video_status": "ready",
+      "length": 38.233
+    },
+    "stats_at": "2026-12-23T14:13+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -217,5 +228,36 @@
       "fact"
     ],
     "hook_style": "a surprising number"
+  },
+  {
+    "date": "2026-12-23T14:23+05:30",
+    "topic": "Dune (2021 film)",
+    "url": "https://en.wikipedia.org/wiki/Dune_(2021_film)",
+    "series": "cinema",
+    "title": "ड्यून फिल्म के अनसुने तथ्य",
+    "hook": "कल्पना कीजिए, एक ऐसी विशाल विज्ञान फंतासी फिल्म की जो प्रसिद्ध उपन्यास पर आधारित हो।",
+    "duration": 51.09,
+    "look": "ruby/rings/rise",
+    "mode": "auto",
+    "facebook_id": "1196917246136069",
+    "slot": "evening",
+    "slot_key": "2026-12-23-evening",
+    "story_id": "2778017199301713",
+    "photo_id": "122152556409060388",
+    "trending": true,
+    "facts": [
+      "कल्पना कीजिए, एक ऐसी विशाल विज्ञान फंतासी फिल्म की जो प्रसिद्ध उपन्यास पर आधारित हो।",
+      "साल 2021 की प्रसिद्ध फिल्म ड्यून ने 411 मिलियन डॉलर की कमाई की और 165 मिलियन डॉलर इसके बजट थे।",
+      "यह फिल्म फ्रैंक हर्बर्ट के 1965 के प्रसिद्ध उपन्यास का पहला हिस्सा है जिसे डेनिस विलेन्यूव ने निर्देशित किया।",
+      "इसकी मुख्य शूटिंग के दौरान फोटोग्राफी हंगरी, जॉर्डन, नॉर्वे और संयुक्त अरब अमीरात जैसे देशों में हुई।",
+      "इस शानदार फिल्म ने 94वें अकादमी पुरस्कारों में कुल छह पुरस्कार और कई अन्य सम्मान अपने नाम किए।"
+    ],
+    "types": [
+      "stat",
+      "fact",
+      "list",
+      "reveal"
+    ],
+    "hook_style": "an 'imagine...' picture"
   }
 ]
