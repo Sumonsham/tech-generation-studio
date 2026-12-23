@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-23T14:13+05:30"
+    "stats_at": "2026-12-24T00:48+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-23T14:13+05:30"
+    "stats_at": "2026-12-24T00:48+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-23T14:13+05:30"
+    "stats_at": "2026-12-24T00:48+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -187,16 +187,16 @@
     ],
     "hook_style": "a link to something in the viewer's pocket or home",
     "stats": {
-      "blue_reels_play_count": 0,
-      "fb_reels_total_plays": 0,
-      "post_video_avg_time_watched": 0,
+      "blue_reels_play_count": 1,
+      "fb_reels_total_plays": 1,
+      "post_video_avg_time_watched": 770,
       "post_video_followers": 0,
       "post_video_social_actions": 1,
       "fb_reels_replay_count": 0,
       "video_status": "ready",
       "length": 38.233
     },
-    "stats_at": "2026-12-23T14:13+05:30"
+    "stats_at": "2026-12-24T00:48+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -227,7 +227,18 @@
       "timeline",
       "fact"
     ],
-    "hook_style": "a surprising number"
+    "hook_style": "a surprising number",
+    "stats": {
+      "blue_reels_play_count": 2,
+      "fb_reels_total_plays": 2,
+      "post_video_avg_time_watched": 12953,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 0,
+      "video_status": "ready",
+      "length": 43.866
+    },
+    "stats_at": "2026-12-24T00:48+05:30"
   },
   {
     "date": "2026-12-23T14:23+05:30",
@@ -259,5 +270,34 @@
       "reveal"
     ],
     "hook_style": "an 'imagine...' picture"
+  },
+  {
+    "date": "2026-12-24T01:02+05:30",
+    "topic": "XXX: Return of Xander Cage",
+    "url": "https://en.wikipedia.org/wiki/XXX:_Return_of_Xander_Cage",
+    "series": "cinema",
+    "title": "ट्रिपल एक्स 3 की बॉक्स ऑफिस कहानी",
+    "hook": "क्या आप जानते हैं कि विन डीजल की ट्रिपल एक्स फिल्म चीन में इतनी बड़ी हिट कैसे बनी?",
+    "duration": 35.83,
+    "look": "solar/grid/push",
+    "mode": "auto",
+    "facebook_id": "1722850372793506",
+    "slot": "morning",
+    "slot_key": "2026-12-24-morning",
+    "story_id": "1234094492342525",
+    "photo_id": "122152599897060388",
+    "trending": true,
+    "facts": [
+      "क्या आप जानते हैं कि विन डीजल की ट्रिपल एक्स फिल्म चीन में इतनी बड़ी हिट कैसे बनी?",
+      "पोस्टर पर विन डीजल से आगे किसे रखा गया था? निर्माता कंपनी ने अभिनेता डॉनी येन को आगे रखा।",
+      "फिल्म ने केवल 85 मिलियन डॉलर के बजट में दुनिया भर से 346 मिलियन डॉलर कमाए।",
+      "इस फिल्म में मशहूर ब्राज़ीलियाई फ़ुटबॉलर नेमार ने भी अपनी असली पहचान के साथ भूमिका निभाई थी।"
+    ],
+    "types": [
+      "reveal",
+      "compare",
+      "fact"
+    ],
+    "hook_style": "a curious question"
   }
 ]
