@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-24T04:31+05:30"
+    "stats_at": "2026-12-24T14:15+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-24T04:31+05:30"
+    "stats_at": "2026-12-24T14:15+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-24T04:31+05:30"
+    "stats_at": "2026-12-24T14:15+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -196,7 +196,7 @@
       "video_status": "ready",
       "length": 38.233
     },
-    "stats_at": "2026-12-24T04:31+05:30"
+    "stats_at": "2026-12-24T14:15+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -238,7 +238,7 @@
       "video_status": "ready",
       "length": 43.866
     },
-    "stats_at": "2026-12-24T04:31+05:30"
+    "stats_at": "2026-12-24T14:15+05:30"
   },
   {
     "date": "2026-12-23T14:23+05:30",
@@ -269,7 +269,18 @@
       "list",
       "reveal"
     ],
-    "hook_style": "an 'imagine...' picture"
+    "hook_style": "an 'imagine...' picture",
+    "stats": {
+      "blue_reels_play_count": 1,
+      "fb_reels_total_plays": 1,
+      "post_video_avg_time_watched": 1170,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 0,
+      "video_status": "ready",
+      "length": 51.091
+    },
+    "stats_at": "2026-12-24T14:15+05:30"
   },
   {
     "date": "2026-12-24T01:02+05:30",
@@ -299,5 +310,34 @@
       "fact"
     ],
     "hook_style": "a curious question"
+  },
+  {
+    "date": "2026-12-24T14:30+05:30",
+    "topic": "Clint Eastwood",
+    "url": "https://en.wikipedia.org/wiki/Clint_Eastwood",
+    "series": "cinema",
+    "title": "क्लिंट ईस्टवुड के अनसुने तथ्य",
+    "hook": "क्या आप जानते हैं कि मशहूर अभिनेता क्लिंट ईस्टवुड को जन्म के समय एक खास नाम दिया गया था?",
+    "duration": 33.7,
+    "look": "ruby/circuit/zoom",
+    "mode": "auto",
+    "facebook_id": "1431119495765542",
+    "slot": "evening",
+    "slot_key": "2026-12-24-evening",
+    "story_id": "1032094692752220",
+    "photo_id": "122152643337060388",
+    "trending": true,
+    "facts": [
+      "क्या आप जानते हैं कि मशहूर अभिनेता क्लिंट ईस्टवुड को जन्म के समय एक खास नाम दिया गया था?",
+      "जन्म के वक्त उनका वजन 5.2 किलोग्राम था, जिसके कारण अस्पताल की नर्सों ने उन्हें यह नाम दिया।",
+      "अस्पताल की नर्सों ने उन्हें उनके भारी वजन के कारण सैमसन नाम दिया था।",
+      "साल 1930 में जन्मे उन्होंने 1954 में कॉन्ट्रैक्ट साइन किया और 1986 में वे मेयर बने।"
+    ],
+    "types": [
+      "stat",
+      "reveal",
+      "timeline"
+    ],
+    "hook_style": "a little-known detail"
   }
 ]
