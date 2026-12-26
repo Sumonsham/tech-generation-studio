@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -196,7 +196,7 @@
       "video_status": "ready",
       "length": 38.233
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -238,7 +238,7 @@
       "video_status": "ready",
       "length": 43.866
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-23T14:23+05:30",
@@ -280,7 +280,7 @@
       "video_status": "ready",
       "length": 51.091
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-24T01:02+05:30",
@@ -320,7 +320,7 @@
       "video_status": "ready",
       "length": 35.833
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-24T14:30+05:30",
@@ -360,7 +360,7 @@
       "video_status": "ready",
       "length": 33.7
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-25T00:49+05:30",
@@ -402,7 +402,7 @@
       "video_status": "ready",
       "length": 43.933
     },
-    "stats_at": "2026-12-26T04:29+05:30"
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-25T14:40+05:30",
@@ -433,7 +433,18 @@
       "compare",
       "timeline"
     ],
-    "hook_style": "a link to something in the viewer's pocket or home"
+    "hook_style": "a link to something in the viewer's pocket or home",
+    "stats": {
+      "blue_reels_play_count": 0,
+      "fb_reels_total_plays": 0,
+      "post_video_avg_time_watched": 0,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 0,
+      "video_status": "ready",
+      "length": 44.39
+    },
+    "stats_at": "2026-12-26T14:06+05:30"
   },
   {
     "date": "2026-12-26T00:49+05:30",
@@ -465,5 +476,36 @@
       "stat"
     ],
     "hook_style": "a then-vs-now contrast"
+  },
+  {
+    "date": "2026-12-26T14:33+05:30",
+    "topic": "National Payments Corporation of India",
+    "url": "https://en.wikipedia.org/wiki/National_Payments_Corporation_of_India",
+    "series": "money",
+    "title": "एनपीसीआई और डिजिटल भुगतान का इतिहास",
+    "hook": "क्या आप जानते हैं कि डिजिटल रुपया आने से सुरक्षा छपाई का कितना बड़ा खर्च बचेगा?",
+    "duration": 47.87,
+    "look": "royal/hex/rise",
+    "mode": "auto",
+    "facebook_id": "1692874445641352",
+    "slot": "evening",
+    "slot_key": "2026-12-26-evening",
+    "story_id": "2443572263104843",
+    "photo_id": "122152845099060388",
+    "trending": true,
+    "facts": [
+      "क्या आप जानते हैं कि डिजिटल रुपया आने से सुरक्षा छपाई का कितना बड़ा खर्च बचेगा?",
+      "डिजिटल रुपये के आने से आम जनता और बैंकों का ₹4,984.80 करोड़ रुपये का छपाई खर्च हटेगा।",
+      "भारतीय रिजर्व बैंक और इंडियन बैंक एसोसिएशन की पहल से एनपीसीआई संगठन बनाया गया था।",
+      "यूपीआई से पैसे भेजने के लिए ऐप का उपयोग, बैंक खाता लिंक और पिन जरूरी है।",
+      "साल 2008 में एनपीसीआई की स्थापना हुई और 2022 में डिजिटल रुपया लॉन्च हुआ।"
+    ],
+    "types": [
+      "stat",
+      "fact",
+      "list",
+      "timeline"
+    ],
+    "hook_style": "a little-known detail"
   }
 ]
