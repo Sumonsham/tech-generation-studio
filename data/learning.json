@@ -1,139 +1,144 @@
 {
-  "updated": "2026-12-26T08:36Z",
-  "videos": 10,
+  "updated": "2026-12-26T17:51Z",
+  "videos": 11,
   "dims": {
     "series": {
       "tech": {
         "n": 1,
-        "mean": 1.515,
-        "mult": 1.358
+        "mean": 1.505,
+        "mult": 1.368
       },
       "cinema": {
-        "n": 7,
-        "mean": 1.107,
-        "mult": 0.992
+        "n": 8,
+        "mean": 1.088,
+        "mult": 0.989
       },
       "geography": {
         "n": 1,
-        "mean": 0.929,
-        "mult": 0.832
+        "mean": 0.918,
+        "mult": 0.835
       },
       "space": {
         "n": 1,
-        "mean": 0.929,
-        "mult": 0.832
+        "mean": 0.918,
+        "mult": 0.835
       }
     },
     "palette": {
       "lime": {
         "n": 1,
-        "mean": 1.515,
-        "mult": 1.358
+        "mean": 1.505,
+        "mult": 1.368
       },
       "royal": {
         "n": 1,
-        "mean": 1.331,
-        "mult": 1.193
+        "mean": 1.32,
+        "mult": 1.2
       },
       "violet": {
-        "n": 3,
-        "mean": 1.061,
-        "mult": 0.951
+        "n": 4,
+        "mean": 1.036,
+        "mult": 0.942
       },
       "ruby": {
         "n": 3,
-        "mean": 1.026,
-        "mult": 0.92
+        "mean": 1.02,
+        "mult": 0.927
       },
       "solar": {
         "n": 1,
-        "mean": 0.929,
-        "mult": 0.832
+        "mean": 0.918,
+        "mult": 0.835
       },
       "emerald": {
         "n": 1,
-        "mean": 0.929,
-        "mult": 0.832
+        "mean": 0.918,
+        "mult": 0.835
       }
     },
     "motif": {
       "rings": {
         "n": 4,
-        "mean": 1.269,
-        "mult": 1.137
+        "mean": 1.263,
+        "mult": 1.148
       },
       "hex": {
         "n": 1,
-        "mean": 1.331,
-        "mult": 1.193
+        "mean": 1.32,
+        "mult": 1.2
       },
       "circuit": {
         "n": 3,
-        "mean": 0.853,
-        "mult": 0.764
+        "mean": 0.847,
+        "mult": 0.769
       },
       "grid": {
         "n": 2,
-        "mean": 1.053,
-        "mult": 0.944
+        "mean": 1.046,
+        "mult": 0.951
+      },
+      "dots": {
+        "n": 1,
+        "mean": 1.049,
+        "mult": 0.953
       }
     },
     "transition": {
       "zoom": {
-        "n": 5,
-        "mean": 1.34,
-        "mult": 1.201
+        "n": 6,
+        "mean": 1.287,
+        "mult": 1.17
       },
       "rise": {
         "n": 4,
-        "mean": 0.948,
-        "mult": 0.849
+        "mean": 0.942,
+        "mult": 0.857
       },
       "push": {
         "n": 1,
-        "mean": 0.929,
-        "mult": 0.832
+        "mean": 0.918,
+        "mult": 0.835
       }
     },
     "slot": {
       "morning": {
-        "n": 5,
-        "mean": 1.144,
-        "mult": 1.025
+        "n": 6,
+        "mean": 1.115,
+        "mult": 1.014
       },
       "evening": {
         "n": 5,
-        "mean": 1.087,
-        "mult": 0.975
+        "mean": 1.083,
+        "mult": 0.984
       }
     },
     "trending": {
       "no": {
         "n": 1,
-        "mean": 1.515,
-        "mult": 1.358
+        "mean": 1.505,
+        "mult": 1.368
       },
       "yes": {
-        "n": 9,
-        "mean": 1.007,
-        "mult": 0.902
+        "n": 10,
+        "mean": 0.999,
+        "mult": 0.908
       }
     },
     "length": {
       "medium": {
         "n": 6,
-        "mean": 1.221,
-        "mult": 1.094
+        "mean": 1.217,
+        "mult": 1.106
       },
       "short": {
         "n": 3,
-        "mean": 0.987,
-        "mult": 0.885
+        "mean": 0.981,
+        "mult": 0.891
       },
       "long": {
-        "n": 1,
-        "mean": 1.049,
-        "mult": 0.941
+        "n": 2,
+        "mean": 1.016,
+        "mult": 0.923
       }
     }
   },
@@ -147,7 +152,7 @@
     "आज जानिए कार्मेल-बाय-द-सी शहर का अनोखा भूगोल से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
     "आज जानिए अंतर्राष्ट्रीय अंतरिक्ष स्टेशन के अनोखे तथ्य से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।"
   ],
-  "avg_watch": 0.243,
+  "avg_watch": 0.227,
   "top": [
     {
       "topic": "QR code",
@@ -170,9 +175,9 @@
       "watch": 0.3
     },
     {
-      "topic": "Dune: Part Three",
-      "score": 0.92,
-      "watch": 0.03
+      "topic": "King (2026 film)",
+      "score": 0.95,
+      "watch": 0.07
     }
   ],
   "bottom": [

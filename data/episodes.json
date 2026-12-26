@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -196,7 +196,7 @@
       "video_status": "ready",
       "length": 38.233
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -238,7 +238,7 @@
       "video_status": "ready",
       "length": 43.866
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-23T14:23+05:30",
@@ -280,7 +280,7 @@
       "video_status": "ready",
       "length": 51.091
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-24T01:02+05:30",
@@ -320,7 +320,7 @@
       "video_status": "ready",
       "length": 35.833
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-24T14:30+05:30",
@@ -360,7 +360,7 @@
       "video_status": "ready",
       "length": 33.7
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-25T00:49+05:30",
@@ -402,7 +402,7 @@
       "video_status": "ready",
       "length": 43.933
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-25T14:40+05:30",
@@ -444,7 +444,7 @@
       "video_status": "ready",
       "length": 44.39
     },
-    "stats_at": "2026-12-26T14:06+05:30"
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-26T00:49+05:30",
@@ -475,7 +475,18 @@
       "compare",
       "stat"
     ],
-    "hook_style": "a then-vs-now contrast"
+    "hook_style": "a then-vs-now contrast",
+    "stats": {
+      "blue_reels_play_count": 1,
+      "fb_reels_total_plays": 1,
+      "post_video_avg_time_watched": 3499,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 0,
+      "video_status": "ready",
+      "length": 53.8
+    },
+    "stats_at": "2026-12-26T23:20+05:30"
   },
   {
     "date": "2026-12-26T14:33+05:30",
@@ -507,5 +518,36 @@
       "timeline"
     ],
     "hook_style": "a little-known detail"
+  },
+  {
+    "date": "2026-12-26T23:26+05:30",
+    "topic": "North Pole",
+    "url": "https://en.wikipedia.org/wiki/North_Pole",
+    "series": "geography",
+    "title": "उत्तरी ध्रुव के अद्भुत और अनसुने तथ्य",
+    "hook": "जरा सोचिए, दुनिया में एक ऐसी जगह भी है जहाँ घड़ी के लिए कोई टाइम जोन तय ही नहीं है!",
+    "duration": 54.23,
+    "look": "lime/dots/zoom",
+    "mode": "auto",
+    "facebook_id": "30946936178244508",
+    "slot": "morning",
+    "slot_key": "2026-12-27-morning",
+    "story_id": "1907127977093102",
+    "photo_id": "122152888419060388",
+    "trending": true,
+    "facts": [
+      "जरा सोचिए, दुनिया में एक ऐसी जगह भी है जहाँ घड़ी के लिए कोई टाइम जोन तय ही नहीं है!",
+      "यहाँ समुद्र की गहराई 4261 मीटर मापी गई है, जो रूस के सबमर्सिबल द्वारा दर्ज हुई।",
+      "साल 1926 में नोर्ज एयरशिप ने यहाँ उड़ान भरी थी, जिसमें 16 लोग सवार थे।",
+      "साल 1948 में पहली बार लोग पैदल यहाँ पहुँचे, और 1958 में अमेरिकी पनडुब्बी यहाँ गुजरी।",
+      "क्या आप जानते हैं कि यहाँ से सबसे नज़दीकी जमीन लगभग 700 किलोमीटर दूर स्थित है?"
+    ],
+    "types": [
+      "stat",
+      "fact",
+      "timeline",
+      "reveal"
+    ],
+    "hook_style": "an 'imagine...' picture"
   }
 ]
