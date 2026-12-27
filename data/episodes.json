@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -196,7 +196,7 @@
       "video_status": "ready",
       "length": 38.233
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -238,7 +238,7 @@
       "video_status": "ready",
       "length": 43.866
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-23T14:23+05:30",
@@ -280,7 +280,7 @@
       "video_status": "ready",
       "length": 51.091
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-24T01:02+05:30",
@@ -320,7 +320,7 @@
       "video_status": "ready",
       "length": 35.833
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-24T14:30+05:30",
@@ -360,7 +360,7 @@
       "video_status": "ready",
       "length": 33.7
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-25T00:49+05:30",
@@ -402,7 +402,7 @@
       "video_status": "ready",
       "length": 43.933
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-25T14:40+05:30",
@@ -444,7 +444,7 @@
       "video_status": "ready",
       "length": 44.39
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-26T00:49+05:30",
@@ -486,7 +486,7 @@
       "video_status": "ready",
       "length": 53.8
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-26T14:33+05:30",
@@ -519,16 +519,16 @@
     ],
     "hook_style": "a little-known detail",
     "stats": {
-      "blue_reels_play_count": 1,
-      "fb_reels_total_plays": 1,
-      "post_video_avg_time_watched": 705,
+      "blue_reels_play_count": 2,
+      "fb_reels_total_plays": 2,
+      "post_video_avg_time_watched": 555,
       "post_video_followers": 0,
       "post_video_social_actions": 1,
       "fb_reels_replay_count": 0,
       "video_status": "ready",
       "length": 47.866
     },
-    "stats_at": "2026-12-27T14:14+05:30"
+    "stats_at": "2026-12-27T18:23+05:30"
   },
   {
     "date": "2026-12-26T23:26+05:30",
@@ -620,5 +620,34 @@
       "stat"
     ],
     "hook_style": "a curious question"
+  },
+  {
+    "date": "2026-12-27T18:34+05:30",
+    "topic": "Ansel Adams",
+    "url": "https://en.wikipedia.org/wiki/Ansel_Adams",
+    "series": "history",
+    "title": "अंसल एडम्स: प्रकृति और फोटोग्राफी का सफर",
+    "hook": "अंसल एडम्स ने अपना पहला कैमरा 14 साल की उम्र में पाया था।",
+    "duration": 35.09,
+    "look": "royal/dots/zoom",
+    "mode": "draft",
+    "facebook_id": "4658136271108103",
+    "slot": "evening",
+    "slot_key": null,
+    "story_id": null,
+    "photo_id": null,
+    "trending": true,
+    "facts": [
+      "अंसल एडम्स ने अपना पहला कैमरा 14 साल की उम्र में पाया था।",
+      "साल 1916 में योसेमाइट नेशनल पार्क की पहली यात्रा पर उनके पिता ने यह कैमरा दिया था।",
+      "उन्हें कौन सा कैमरा मिला था? वह एक ईस्टमैन कोडक ब्राउनी बॉक्स कैमरा था।",
+      "साल 1931 में स्मिथसोनियन इंस्टिट्यूशन की एकल प्रदर्शनी में उनके 60 प्रिंट्स दिखाए गए थे।"
+    ],
+    "types": [
+      "map",
+      "reveal",
+      "stat"
+    ],
+    "hook_style": "a little-known detail"
   }
 ]
