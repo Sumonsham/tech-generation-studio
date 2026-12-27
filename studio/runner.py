@@ -10,7 +10,7 @@ import sys
 import traceback
 
 
-from . import community, insights, policy, safety, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
+from . import community, insights, photos, policy, safety, seo, llm, dedupe, gates, mock, music, publish_facebook, script as scriptmod, timeline, topics
 from .motion.assets import icon_names, raqm_ok
 from .tts import VoiceError
 from .motion.poster import make_poster
@@ -115,6 +115,8 @@ def build_checked(article, scr, series_key, work, is_mock):
     seed = random.randint(1, 10 ** 9)
     look_seed = seed
     ep = parts = video = look = None
+    if not is_mock and cfg()["video"].get("photos", True):
+        photos.attach(scr, photos.fetch(article, work))
     need_voice, need_render = True, True
     reviewed = False
     for rnd in range(1, 6):

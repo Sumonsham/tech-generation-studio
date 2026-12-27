@@ -104,8 +104,13 @@ def make_cover(script, ep, out_jpg, seed=1):
     P = look.P
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(surf)
-    look.draw_background(ctx, 2.0)
-    _burst(ctx, look, W / 2, 760, 0.1)
+    hero = script["hook"].get("photo")
+    if hero:
+        from .photo import backdrop
+        backdrop(ctx, hero, 0.4, 0)
+    else:
+        look.draw_background(ctx, 2.0)
+        _burst(ctx, look, W / 2, 760, 0.1)
     # dark band behind the text for contrast
     g = cairo.LinearGradient(0, 1050, 0, 1650)
     g.add_color_stop_rgba(0, 0, 0, 0, 0)
@@ -115,7 +120,8 @@ def make_cover(script, ep, out_jpg, seed=1):
     ctx.rectangle(0, 1050, W, 600)
     ctx.fill()
     hk = script["hook"]
-    paint(ctx, sticker(hk.get("icon", "light-bulb"), 540), W / 2 - 30, 730, rot=-0.08)
+    if not hero:
+        paint(ctx, sticker(hk.get("icon", "light-bulb"), 540), W / 2 - 30, 730, rot=-0.08)
     # number badge from the strongest stat
     stat = next((s for s in script["scenes"] if s["type"] == "stat" and len(str(s.get("value", ""))) <= 5), None)
     if stat:
@@ -142,7 +148,8 @@ def make_cover(script, ep, out_jpg, seed=1):
     if en:
         es = text_surf(en, "num", 70, "#FFFFFF", max_w=980, max_lines=1, stroke=9, stroke_color="#000000")
         paint(ctx, es, W / 2, y + es.h / 2 + 40)
-    _arrow(ctx, 200, 1080, 320, 860, bend=-150)
+    if not hero:
+        _arrow(ctx, 200, 1080, 320, 860, bend=-150)
     tag = text_surf({"tech": "TECH FACT", "science": "SCIENCE", "space": "SPACE", "inventions": "INVENTION",
                      "engineering": "ENGINEERING", "nature": "NATURE", "cricket": "CRICKET", "cinema": "CINEMA",
                      "history": "HISTORY", "geography": "GEOGRAPHY", "gk": "DID YOU KNOW",

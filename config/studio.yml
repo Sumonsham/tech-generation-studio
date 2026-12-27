@@ -113,6 +113,8 @@ video:
   fps: 30
   crf: 20
   music_volume: 0.16
+  photos: true             # Wikimedia-র ফ্রি-লাইসেন্স আসল ছবি
+  robot: false             # true = কার্টুন রোবট ফিরবে
   bengali_subtitle: true   # false = বাংলা সাবটাইটেল বন্ধ
 
 publish:

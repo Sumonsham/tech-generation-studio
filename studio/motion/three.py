@@ -5,7 +5,7 @@ import math
 import cairocffi as cairo
 import numpy as np
 
-from ..util import ASSETS
+from ..util import ASSETS, cfg
 from .assets import rgbf
 from .style import W, ease_in_out, ease_out, glow, prog, rounded_rect
 
@@ -172,6 +172,8 @@ def draw_map(ctx, P, d, t, dur):
 
 def robot(ctx, P, x, y, s, t, talking=False, wave=False):
     """The channel's own cartoon robot: floats, blinks, looks around, talks and waves."""
+    if not cfg()["video"].get("robot"):
+        return
     ctx.save()
     ctx.translate(x, y + 14 * math.sin(t * 2.4) * s)
     ctx.scale(s, s)

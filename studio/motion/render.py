@@ -6,6 +6,7 @@ import cairocffi as cairo
 
 from ..util import cfg, log
 from .assets import paint, rgbf, text_surf
+from .photo import FULL, backdrop, credit, lower_third
 from .scenes import DRAW
 from .scenes import hud, watermark
 from .style import H, W, Look, ease_in_out, ease_out, prog
@@ -153,10 +154,18 @@ class Renderer:
         ctx.translate(W / 2 + dx, 840 + dy)
         ctx.scale(s * sx, s)
         ctx.translate(-W / 2, -840)
-        if seg["type"] not in ("hook", "outro"):
-            watermark(ctx, self.look, f"{i:02d}", tl)
-            hud(ctx, self.look, tl, i, len(self.ep["segments"]) - 2, self.hud_label)
-        DRAW[seg["type"]](ctx, self.look, seg, tl, self.ep)
+        photo = seg["data"].get("photo") if seg["type"] != "map" else None
+        if photo:
+            backdrop(ctx, photo, min(1.0, tl / dur), i, dim=0.0 if seg["type"] in FULL else 0.62)
+        if photo and seg["type"] in FULL:
+            lower_third(ctx, self.look, seg, tl, self.ep)
+        else:
+            if seg["type"] not in ("hook", "outro"):
+                watermark(ctx, self.look, f"{i:02d}", tl)
+                hud(ctx, self.look, tl, i, len(self.ep["segments"]) - 2, self.hud_label)
+            DRAW[seg["type"]](ctx, self.look, seg, tl, self.ep)
+        if photo:
+            credit(ctx, seg["data"].get("credit"))
         ctx.pop_group_to_source()
         ctx.paint_with_alpha(alpha)
 
@@ -215,7 +224,7 @@ class Renderer:
                 dy = 240 * (1 - p)
         sx = 1.0
         edge = min(tl if i > 0 else T, seg["end"] - t if i < len(segs) - 1 else T)
-        if edge < T:                                      # 3D card-flip between scenes
+        if edge < T and not seg["data"].get("photo"):                                      # 3D card-flip between scenes
             sx = max(0.08, math.sin(max(0.0, edge) / T * math.pi / 2))
         self._layer(ctx, i, tl, scale, dx, dy, alpha, sx)
         for c in self.cuts:

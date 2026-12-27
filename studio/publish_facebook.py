@@ -39,6 +39,8 @@ def caption(script, article):
         lr = article["live_rate"]
         lines.append(f"💱 रेट ({lr['date']}): Rates By Exchange Rate API — https://www.exchangerate-api.com "
                      "(सिर्फ़ जानकारी के लिए, निवेश सलाह नहीं / for information only, not financial advice)")
+    if script.get("photo_credits"):
+        lines.append("📷 Photos (Wikimedia Commons): " + "; ".join(script["photo_credits"]))
     if c["publish"].get("ai_voice_note", True):
         lines.append("🎙️ इस वीडियो में AI आवाज़ का इस्तेमाल हुआ है। / AI voice used.")
     tags = script.get("hashtags", [])
