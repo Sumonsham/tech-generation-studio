@@ -30,7 +30,11 @@ def caption(script, article):
         lines += ["বাংলা: " + script["description_bn"].strip(), ""]
     if seo.get("search_terms"):
         lines += ["🔎 " + " | ".join(seo["search_terms"]), ""]
-    lines.append(f"📚 स्रोत: Wikipedia — {article['url']} (CC BY-SA 4.0)")
+    if article.get("news"):
+        lines += [f"📰 स्रोत: {name} — {url}" for name, url in article["sources"]]
+        lines.append(f"📚 पृष्ठभूमि: Wikipedia — {article['background_url']} (CC BY-SA 4.0)")
+    else:
+        lines.append(f"📚 स्रोत: Wikipedia — {article['url']} (CC BY-SA 4.0)")
     if article.get("live_rate"):
         lr = article["live_rate"]
         lines.append(f"💱 रेट ({lr['date']}): Rates By Exchange Rate API — https://www.exchangerate-api.com "

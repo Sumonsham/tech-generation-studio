@@ -8,7 +8,7 @@ from . import llm, safety
 from .motion.assets import icon_names
 from .util import cfg, devanagari_ratio, log
 
-TYPES = ["stat", "fact", "compare", "timeline", "list", "reveal"]
+TYPES = ["stat", "fact", "compare", "timeline", "list", "reveal", "myth", "map"]
 HOOK_STYLES = ["a surprising number", "a curious question", "an 'imagine...' picture", "a link to something in the viewer's pocket or home", "a then-vs-now contrast", "a little-known detail"]
 
 # Sign-offs: the channel name, never an ask (no "follow / like / share") - nothing a reviewer can call bait.
@@ -19,7 +19,7 @@ CTAS = [
 ]
 
 PROMPT = """You are the head writer of "{page}", a Hindi Facebook page of science & technology facts.
-Write ONE original vertical Reel (about 40-52 seconds of narration) about the Wikipedia article below.
+Write ONE original vertical Reel (about 22-32 seconds of narration) about the Wikipedia article below.
 Series: {series_label}.
 
 HARD RULES
@@ -46,11 +46,14 @@ HARD RULES
    no prediction, never advise buying, selling, trading or investing.
 6. Every hook/scene also has "en": a natural English subtitle and "bn": a natural Bengali (বাংলা) subtitle, both
    with exactly the same meaning as its narration (shown at the bottom of the video). Use 0-9 digits everywhere.
-7. Narration word counts: hook 12-20 words; each scene 13-20 words; total of hook + scenes 75-100 words.
-8. {n_scenes} scenes, at least 3 DIFFERENT types, chosen from: stat, fact, compare, timeline, list.
+7. Narration word counts: hook 8-12 words (the single most surprising true fact, first); each scene 11-16 words; total of hook + scenes 50-70 words.
+8. {n_scenes} scenes, at least 3 DIFFERENT types, chosen from: stat, fact, compare, timeline, list, reveal, myth, map.
    Use "stat" only for a striking number, "compare" only when the article gives TWO numbers of the same kind,
    "timeline" only for 3-4 dated events, "list" for 3 short points, "reveal" for a "guess first" moment: a short
-   question on screen, then the answer is revealed (both proven by the quotes).
+   question on screen, then the answer is revealed (both proven by the quotes), "myth" only when the article
+   itself says a common belief is wrong.
+   Use a "map" scene whenever the article names a real place that matters to the story ("place_en" = its exact
+   English Wikipedia title, and that name must appear in the scene's source_quotes).
    Be creative like a top science YouTuber: vivid comparisons, a curiosity loop that pays off, a twist at the end.
 9. On-screen text is SHORT (it is read in 2 seconds) and must match the narration.
 10. "image_post" is a SEPARATE Facebook photo post (an infographic) about the same article but from another
@@ -76,6 +79,10 @@ OUTPUT: only JSON, exactly this shape:
    {{"type": "timeline", "narration": "...", "en": "...", "bn": "...", "title": "short", "points": [{{"year": "1947", "label": "max 30 characters"}}], "source_quotes": ["..."]}},
    {{"type": "list", "narration": "...", "en": "...", "bn": "...", "title": "short", "items": ["max 40 characters", "...", "..."], "source_quotes": ["..."]}},
    {{"type": "reveal", "narration": "...", "en": "...", "bn": "...", "question": "Hindi, max 50 characters", "answer": "Hindi, max 40 characters", "icon": "...", "source_quotes": ["..."]}}
+,
+   {{"type": "myth", "narration": "...", "en": "...", "bn": "...", "myth": "the wrong belief, Hindi, max 50 characters", "fact": "the truth, Hindi, max 60 characters", "icon": "...", "source_quotes": ["..."]}}
+,
+   {{"type": "map", "narration": "...", "en": "...", "bn": "...", "place_en": "English Wikipedia title", "place": "Hindi place name", "label": "Hindi, max 40 characters", "source_quotes": ["..."]}}
  ],
  "outro": {{"question": "one genuine, thoughtful question about this topic (max 70 characters) - not 'comment karo'",
             "question_en": "the same question in English", "question_bn": "the same question in Bengali"}},
@@ -156,7 +163,7 @@ def _num_supported(n, pool):
 
 
 def visible_text(sc):
-    parts = [sc.get(k, "") for k in ("text", "title", "label", "suffix", "prefix", "value", "question", "answer")]
+    parts = [sc.get(k, "") for k in ("text", "title", "label", "suffix", "prefix", "value", "question", "answer", "myth", "fact", "place")]
     parts += sc.get("items", [])
     for p in sc.get("points", []):
         parts += [str(p.get("year", "")), p.get("label", "")]
@@ -205,6 +212,10 @@ def validate(sc_json, series_cfg, page):
             pts = sc.get("points") or []
             if not 2 <= len(pts) <= 4:
                 probs.append(f"scene {i}: timeline needs 2-4 points")
+        if t == "map" and not (sc.get("place_en") and sc.get("place")):
+            probs.append(f"scene {i}: map needs place_en and place")
+        if t == "myth" and not (sc.get("myth") and sc.get("fact")):
+            probs.append(f"scene {i}: myth needs myth and fact")
         if t == "reveal" and not (sc.get("question") and sc.get("answer")):
             probs.append(f"scene {i}: reveal needs question and answer")
         if t == "list":
@@ -256,10 +267,10 @@ def validate(sc_json, series_cfg, page):
     s["seo"] = {"first_line": str(seo.get("first_line") or "").strip()[:120],
                 "search_terms": [str(x).strip() for x in seo.get("search_terms", []) if str(x).strip()][:6]}
     words = len(h.get("narration", "").split()) + sum(len(x["narration"].split()) for x in sc_out)
-    if words > 112:
-        probs.append(f"too long: {words} words (max 100)")
-    if words < 55:
-        probs.append(f"too short: {words} words (min 75)")
+    if words > 80:
+        probs.append(f"too long: {words} words (max 70)")
+    if words < 38:
+        probs.append(f"too short: {words} words (min 50)")
     all_narr = " ".join([h.get("narration", "")] + [x["narration"] for x in sc_out])
     if devanagari_ratio(all_narr) < 0.75:
         probs.append("write the narration in Devanagari Hindi")
@@ -294,6 +305,8 @@ def factcheck_code(script, article_text):
         if not sc["source_quotes"]:
             probs.append(f"scene {i + 1}: no source_quotes")
             continue
+        if sc["type"] == "map" and sc.get("place_en", "").lower() not in " ".join(sc["source_quotes"]).lower():
+            probs.append(f"scene {i + 1}: the place name is not in its source quotes")
         pool = set()
         for q in sc["source_quotes"]:
             if not quote_ok(q, art):
@@ -395,6 +408,9 @@ def write(article, series_key, page, extra_rules="", max_attempts=None):
     scfg = cfg()["series"][series_key]
     lo, hi = cfg()["script"]["scenes"]
     min_scenes = max(3, lo - 1)
+    if article.get("news"):
+        extra_rules += ("\nTHIS IS A NEWS STORY. Say only what the news reports state, name the date, attribute claims "
+                        "to the outlets, no speculation, rewrite in your own words. Background facts come from Wikipedia.")
     if article.get("sensitive"):
         extra_rules += ("\nSENSITIVE TOPIC (" + ", ".join(article["sensitive"][:5]) + "): tell only neutral, verified facts "
                         "(what, when, where, records, numbers); no graphic or violent details, no blame on any person, "
@@ -438,6 +454,8 @@ def write(article, series_key, page, extra_rules="", max_attempts=None):
     script["scenes"] = [s for s in script["scenes"] if not s.pop("_drop", False)]
     if script.get("image_post", {}).pop("_rebuild", False):
         image_post_from_scenes(script)
+    from . import geo
+    geo.resolve(script)
     log(f"  script ready ({len(script['scenes'])} scenes)")
     return script
 

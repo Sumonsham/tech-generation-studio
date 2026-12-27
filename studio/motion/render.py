@@ -1,9 +1,10 @@
 """Frame-by-frame motion-graphics renderer: cairo frames piped straight into FFmpeg."""
+import math
 import subprocess
 
 import cairocffi as cairo
 
-from ..util import log
+from ..util import cfg, log
 from .assets import paint, rgbf, text_surf
 from .scenes import DRAW
 from .scenes import hud, watermark
@@ -141,15 +142,16 @@ class Renderer:
                           "history": "HISTORY FACT", "geography": "GEOGRAPHY FACT", "gk": "GK FACT",
                           "money": "MONEY FACT"}.get(ep.get("series"), "FACT")
 
-    def _layer(self, ctx, i, tl, scale=1.0, dx=0.0, dy=0.0, alpha=1.0):
+    def _layer(self, ctx, i, tl, scale=1.0, dx=0.0, dy=0.0, alpha=1.0, sx=1.0):
         seg = self.ep["segments"][i]
         dur = max(0.1, seg["end"] - seg["start"])
         if alpha <= 0.01:
             return
         ctx.push_group()
         s = scale * (1 + 0.035 * min(1.0, tl / dur))          # slow camera push-in
+        s *= 1 + 0.045 * max(0.0, 1 - (tl % 2.5) / 0.35) if tl > 2.0 else 1
         ctx.translate(W / 2 + dx, 840 + dy)
-        ctx.scale(s, s)
+        ctx.scale(s * sx, s)
         ctx.translate(-W / 2, -840)
         if seg["type"] not in ("hook", "outro"):
             watermark(ctx, self.look, f"{i:02d}", tl)
@@ -211,14 +213,19 @@ class Renderer:
                 dx = 300 * (1 - p)
             else:
                 dy = 240 * (1 - p)
-        self._layer(ctx, i, tl, scale, dx, dy, alpha)
+        sx = 1.0
+        edge = min(tl if i > 0 else T, seg["end"] - t if i < len(segs) - 1 else T)
+        if edge < T:                                      # 3D card-flip between scenes
+            sx = max(0.08, math.sin(max(0.0, edge) / T * math.pi / 2))
+        self._layer(ctx, i, tl, scale, dx, dy, alpha, sx)
         for c in self.cuts:
             u = (t - c) / 0.22
             if -1 < u < 1:
                 self._streak(ctx, u)
         draw_topbar(ctx, look, ep, t)
         self.captions.draw(ctx, t)
-        self.bengali.draw(ctx, t)
+        if cfg()["video"].get("bengali_subtitle", True):
+            self.bengali.draw(ctx, t)
         self.surface.flush()
         return self.surface
 

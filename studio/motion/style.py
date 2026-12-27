@@ -133,88 +133,41 @@ class Look:
             g.add_color_stop_rgba(1, *rgbf(col), 0)
             ctx.set_source(g)
             ctx.paint()
+        from .three import sphere
         a = rgbf(P["accent"])
-        m = self.motif
-        ctx.save()
-        if m == "grid":
-            off = (t * 22) % 90
-            ctx.set_line_width(1.5)
-            ctx.set_source_rgba(*a, 0.07)
-            for i in range(-1, 13):
-                x = i * 90 + off * 0.3
-                ctx.move_to(x, 0); ctx.line_to(x, H)
-            for j in range(-1, 23):
-                y = j * 90 + off
-                ctx.move_to(0, y); ctx.line_to(W, y)
-            ctx.stroke()
-        elif m == "dots":
-            for i in range(13):
-                for j in range(23):
-                    x, y = 45 + i * 85, 40 + j * 85
-                    wave = 0.5 + 0.5 * math.sin(t * 1.6 - (x + y) * 0.006)
-                    ctx.set_source_rgba(*a, 0.05 + 0.12 * wave)
-                    ctx.arc(x, y, 2.2 + 2 * wave, 0, 6.2832)
+        hz = 1340                                          # 3D floor running towards the viewer
+        g = cairo.LinearGradient(0, hz, 0, H)
+        g.add_color_stop_rgba(0, *a, 0.0)
+        g.add_color_stop_rgba(1, *a, 0.28)
+        ctx.set_source(g)
+        ctx.rectangle(0, hz, W, H - hz)
+        ctx.fill()
+        ctx.set_line_width(3)
+        for i in range(-9, 10):
+            ctx.move_to(W / 2 + i * 45, hz)
+            ctx.line_to(W / 2 + i * 330, H)
+        for k in range(9):
+            u = ((k + t * 0.7) % 9) / 9
+            ctx.move_to(0, hz + (H - hz) * u * u)
+            ctx.line_to(W, hz + (H - hz) * u * u)
+        ctx.set_source_rgba(*a, 0.22)
+        ctx.stroke()
+        for i, (x, y, rad, sp, ph) in enumerate(self.particles[:14]):   # floating 3D shapes, near and far
+            yy = (y - t * sp * 1.6) % (H + 200) - 100
+            xx = (x * 0.2 if i % 2 else W - x * 0.2) + 30 * math.sin(t * 0.8 + ph)
+            r = rad * (7 + 5 * (i % 3))
+            col = P["accent"] if i % 3 else P["accent2"]
+            if self.motif in ("grid", "hex"):
+                ctx.save()
+                ctx.translate(xx, yy)
+                ctx.rotate(t * 0.5 + ph)
+                for dz in range(8, -1, -2):
+                    rounded_rect(ctx, -r + dz, -r + dz, 2 * r, 2 * r, r * 0.35)
+                    ctx.set_source_rgba(*rgbf(col), 0.16 if dz else 0.45)
                     ctx.fill()
-        elif m == "circuit":
-            ctx.set_line_width(2.5)
-            for k, pts in enumerate(self.circuit):
-                ctx.set_source_rgba(*a, 0.10)
-                ctx.move_to(*pts[0])
-                for p in pts[1:]:
-                    ctx.line_to(*p)
-                ctx.stroke()
-                ex, ey = pts[-1]
-                ctx.arc(ex, ey, 6, 0, 6.2832)
-                ctx.stroke()
-                # a pulse running along the trace
-                segs = list(zip(pts, pts[1:]))
-                lens = [math.dist(p, q) for p, q in segs]
-                tot = sum(lens)
-                d = ((t * 260 + k * 400) % (tot + 600))
-                if d < tot:
-                    for (p, q), L in zip(segs, lens):
-                        if d <= L:
-                            f = d / L
-                            px, py = p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f
-                            g = cairo.RadialGradient(px, py, 0, px, py, 22)
-                            g.add_color_stop_rgba(0, *a, 0.9)
-                            g.add_color_stop_rgba(1, *a, 0)
-                            ctx.set_source(g)
-                            ctx.arc(px, py, 22, 0, 6.2832)
-                            ctx.fill()
-                            break
-                        d -= L
-        elif m == "hex":
-            R = 70
-            hw = R * math.sqrt(3)
-            ctx.set_line_width(2)
-            for j in range(-1, 20):
-                for i in range(-1, 8):
-                    cx = i * hw + (hw / 2 if j % 2 else 0)
-                    cy = j * R * 1.5 + (t * 12) % (R * 3)
-                    lit = 0.5 + 0.5 * math.sin(t * 0.9 + i * 1.3 + j * 0.7)
-                    ctx.set_source_rgba(*a, 0.04 + 0.08 * lit ** 3)
-                    for k in range(6):
-                        an = math.pi / 6 + k * math.pi / 3
-                        (ctx.move_to if k == 0 else ctx.line_to)(cx + R * math.cos(an), cy + R * math.sin(an))
-                    ctx.close_path()
-                    ctx.stroke()
-        elif m == "rings":
-            ctx.set_line_width(2)
-            cx, cy = W * 0.5, H * 0.42
-            for k in range(9):
-                rr = ((t * 40 + k * 140) % 1260)
-                ctx.set_source_rgba(*a, 0.10 * (1 - rr / 1260))
-                ctx.arc(cx, cy, rr + 30, 0, 6.2832)
-                ctx.stroke()
-        ctx.restore()
-        # floating particles
-        for (x, y, rad, sp, ph) in self.particles:
-            yy = (y - t * sp) % H
-            xx = x + 14 * math.sin(t * 0.6 + ph)
-            ctx.set_source_rgba(*a, 0.22 + 0.18 * math.sin(t * 2 + ph))
-            ctx.arc(xx, yy, rad, 0, 6.2832)
-            ctx.fill()
+                ctx.restore()
+            else:
+                sphere(ctx, xx, yy, r, col, 0.55)
 
 
 def rounded_rect(ctx, x, y, w, h, r):

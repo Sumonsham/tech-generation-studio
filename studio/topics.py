@@ -93,7 +93,12 @@ def pick(series_key, used_titles, seed=None, max_tries=12):
     used = {t.lower() for t in used_titles}
     lang = cfg()["topics"]["wiki_lang"]
     min_chars = cfg()["topics"]["min_article_chars"]
+    from . import news
     from .insights import prefer_trending
+    from .runner import next_slot
+    if next_slot()[1] in cfg().get("news", {}).get("slots", []):
+        for a in news.pick(used_titles):
+            yield a
     picks = trending.trending_picks(used)[:6] if prefer_trending() else []
     for title, s_key, sc in picks:
         a = _check(title, lang, used, min_chars, s_key)

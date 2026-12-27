@@ -99,7 +99,7 @@ def render_video(ep, parts, work, look_seed):
 
 def make_art(scr, ep, article, work, seed):
     make_cover(scr, ep, work / "cover.jpg", seed=seed + 2)
-    if scr.get("image_post", {}).get("points"):
+    if scr.get("image_post", {}).get("points") and not article.get("news"):
         stat = next((s.get("value") for s in scr["scenes"] if s["type"] == "stat" and len(str(s.get("value", ""))) <= 5), None)
         make_poster(scr["image_post"], ep, article["title"], work / "image_post.jpg", seed=seed + 1, badge=stat)
 

@@ -5,6 +5,7 @@ import re
 import cairocffi as cairo
 
 from .assets import icon_surf, paint, rgbf, text_surf
+from .three import card3d, draw_map, is_talking, robot
 from .style import W, ease_back, ease_out, glow, prog, rounded_rect
 
 CX = W / 2
@@ -62,34 +63,8 @@ def _title(ctx, look, text, y, t, t0=0.0, size=66):
 
 
 def _card(ctx, look, x, y, w, h, alpha=1.0, border=True):
-    """Glass card: soft shadow, light-to-dark fill, gradient border, top highlight."""
-    P = look.P
-    if alpha <= 0:
-        return
-    for k, a in ((26, 0.05), (16, 0.07), (8, 0.09)):
-        rounded_rect(ctx, x - k / 2, y + 14 - k / 2 + k, w + k, h + k * 0.6, 38 + k / 2)
-        ctx.set_source_rgba(0, 0, 0, a * alpha)
-        ctx.fill()
-    g = cairo.LinearGradient(0, y, 0, y + h)
-    g.add_color_stop_rgba(0, 1, 1, 1, 0.13 * alpha)
-    g.add_color_stop_rgba(1, 1, 1, 1, 0.04 * alpha)
-    rounded_rect(ctx, x, y, w, h, 38)
-    ctx.set_source(g)
-    ctx.fill_preserve()
-    if border:
-        gb = cairo.LinearGradient(x, y, x + w, y + h)
-        gb.add_color_stop_rgba(0, *rgbf(P["accent"]), 0.85 * alpha)
-        gb.add_color_stop_rgba(1, *rgbf(P["accent2"]), 0.45 * alpha)
-        ctx.set_source(gb)
-        ctx.set_line_width(3)
-        ctx.stroke()
-    else:
-        ctx.set_source_rgba(1, 1, 1, 0.10 * alpha)
-        ctx.set_line_width(1.5)
-        ctx.stroke()
-    ctx.set_source_rgba(1, 1, 1, 0.22 * alpha)
-    ctx.rectangle(x + 40, y + 1.5, w - 80, 2)
-    ctx.fill()
+    """3D tile."""
+    card3d(ctx, look.P, x, y, w, h, alpha=alpha, color=look.P["accent"] if border else look.P["accent2"])
 
 
 def shine(ctx, x, y, w, h, r, t, t0, dur=0.8):
@@ -149,7 +124,8 @@ def draw_hook(ctx, look, seg, t, ep):
     P = look.P
     tt = t + 0.55          # frame 0 already shows the whole headline (cover frame + 1st-second retention)
     _pill(ctx, look, d.get("kicker") or "क्या आप जानते हैं?", 400, -1, tt)
-    _icon_badge(ctx, look, d.get("icon", "light-bulb"), CX, 660, 300, t, ease_out(prog(tt, 0.0, 0.5)))
+    robot(ctx, P, CX - 90, 690, 1.15 * ease_back(prog(tt, 0.0, 0.55)), t, talking=is_talking(seg, t), wave=t < 1.6)
+    _icon_badge(ctx, look, d.get("icon", "light-bulb"), 830, 620, 190, t, ease_out(prog(tt, 0.15, 0.5)))
     lines = (d.get("lines") or [ep.get("title", "")])[:3]
     y = 930
     for i, line in enumerate(lines):
@@ -380,22 +356,11 @@ def draw_outro(ctx, look, seg, t, ep):
         _card(ctx, look, 80, 340 + (1 - p) * 60, 920, ch, alpha=p)
         paint(ctx, icon_surf("thinking-face", 120), CX, 340 + (1 - p) * 60, scale=ease_back(prog(t, 0.2, 0.4)))
         paint(ctx, s, CX, 340 + 70 + s.h / 2 + (1 - p) * 60, alpha=p)
-    ly = 900
-    lp = ease_out(prog(t, 0.4, 0.9))
-    glow(ctx, CX, ly, 260, P["accent"], 0.4 * lp)
-    ctx.set_line_width(12)
-    ctx.set_source_rgb(*rgbf(P["accent"]))
-    ctx.arc(CX, ly, 130, -math.pi / 2, -math.pi / 2 + 2 * math.pi * lp)
-    ctx.stroke()
-    ctx.set_source_rgba(*rgbf(P["accent2"]), 0.9)
-    ctx.set_line_width(5)
-    ctx.arc(CX, ly, 150, math.pi / 2 + t, math.pi / 2 + t + 2 * math.pi * lp * 0.6)
-    ctx.stroke()
-    paint(ctx, text_surf("TG", "num", 120, "#FFFFFF", max_w=300, max_lines=1), CX, ly + 8,
-          scale=ease_back(prog(t, 0.6, 0.5)))
+    ly = 850
+    robot(ctx, P, CX, ly, ease_back(prog(t, 0.4, 0.6)), t, talking=is_talking(seg, t), wave=True)
     name = text_surf(ep.get("page_name", "Tech Generation"), "latin", 70, "#FFFFFF", max_w=900, max_lines=1)
-    paint(ctx, name, CX, ly + 215, alpha=ease_out(prog(t, 0.8, 0.5)))
-    _pill(ctx, look, d.get("cta", "ऐसे ही तथ्यों के लिए फ़ॉलो करें"), ly + 315, 1.0, t, color=P["hi"], size=48)
+    paint(ctx, name, CX, ly + 310, alpha=ease_out(prog(t, 0.8, 0.5)))
+    _pill(ctx, look, d.get("cta", "ऐसे ही तथ्यों के लिए फ़ॉलो करें"), ly + 400, 1.0, t, color=P["hi"], size=48)
 
 
 DRAW = {
@@ -475,3 +440,45 @@ def ease_in_out_local(p):
 
 
 DRAW["reveal"] = draw_reveal
+
+
+def draw_myth(ctx, look, seg, t, ep):
+    """Myth card gets struck through, then the fact card slides in."""
+    d, P = seg["data"], look.P
+    cut = max(1.1, (seg["end"] - seg["start"]) * 0.42)
+    for top, label, text, col, t0 in ((360, "मिथक", d.get("myth", ""), "#FF4D4D", 0.0),
+                                      (830, "सच", d.get("fact", ""), P["hi"], cut)):
+        p = ease_out(prog(t, t0, 0.45))
+        if p <= 0:
+            continue
+        x = 90 + (1 - p) * 500
+        _card(ctx, look, x, top, 900, 400, alpha=p)
+        _pill(ctx, look, label, top, t0, t, color=col)
+        s = text_surf(text, "black", 68, "#FFFFFF", max_w=800, max_lines=3, hl=P["hi"])
+        paint(ctx, s, x + 450, top + 215, scale=min(1.0, 300 / s.h), alpha=p)
+    k = ease_out(prog(t, cut - 0.35, 0.3))
+    if k > 0:
+        ctx.set_source_rgb(*rgbf("#FF4D4D"))
+        ctx.set_line_width(20)
+        ctx.move_to(160, 690)
+        ctx.line_to(160 + 760 * k, 690 - 220 * k)
+        ctx.stroke()
+
+
+DRAW["myth"] = draw_myth
+
+
+def draw_map_scene(ctx, look, seg, t, ep):
+    d, P = seg["data"], look.P
+    dur = seg["end"] - seg["start"]
+    _title(ctx, look, d.get("place", ""), 320, t, size=72)
+    draw_map(ctx, P, d, t, dur)
+    lp = ease_back(prog(t, min(3.0, dur * 0.65), 0.45))
+    if lp > 0 and d.get("label"):
+        s = text_surf(d["label"], "bold", 48, "#FFFFFF", max_w=640, max_lines=2, hl=P["hi"])
+        card3d(ctx, P, 90, 1080, 700, 190, alpha=min(1, lp), color=P["hi"])
+        paint(ctx, s, 440, 1175, scale=lp)
+    robot(ctx, P, 915, 1150, 0.55, t, talking=is_talking(seg, t))
+
+
+DRAW["map"] = draw_map_scene

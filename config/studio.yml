@@ -18,6 +18,8 @@ weekly_plan:
 # "gk" (सामान्य ज्ञान) তালিকায় নেই — ট্রেন্ডিং-এ অন্য কোনো সিরিজে না মেলা নিরাপদ টপিক এলে সেটা এতে যায়
 
 series:
+  news:
+    label: "आज की बड़ी खोज"
   tech:
     label: "टेक की दुनिया"
     accent_icon: "💻"
@@ -89,10 +91,10 @@ topics:
   wiki_lang: "en"              # তথ্যের সূত্র: English Wikipedia (বেশি নির্ভরযোগ্য ও বিস্তারিত)
 
 script:
-  target_seconds: [35, 55]
-  max_seconds: 58
-  min_seconds: 25
-  scenes: [4, 5]               # হুক + আউটরো বাদে
+  target_seconds: [22, 32]
+  max_seconds: 36
+  min_seconds: 18
+  scenes: [3, 4]               # হুক + আউটরো বাদে
   models_gemini: ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]
   models_groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "moonshotai/kimi-k2-instruct", "llama-3.3-70b-versatile", "meta-llama/llama-4-maverick-17b-128e-instruct"]
 
@@ -111,6 +113,7 @@ video:
   fps: 30
   crf: 20
   music_volume: 0.16
+  bengali_subtitle: true   # false = বাংলা সাবটাইটেল বন্ধ
 
 publish:
   facebook: true
@@ -131,3 +134,15 @@ extras:
   story: true
   image_post: true
   image_post_delay_hours: 3
+
+# দুটো আলাদা সংবাদমাধ্যমে একই ঘটনা থাকলে তবেই ভিডিও; না পেলে সাধারণ টপিক
+news:
+  enabled: true
+  slots: ["evening"]
+  max_age_hours: 48
+  feeds:
+    BBC Science: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+    BBC Technology: "https://feeds.bbci.co.uk/news/technology/rss.xml"
+    The Hindu: "https://www.thehindu.com/sci-tech/feeder/default.rss"
+    Indian Express: "https://indianexpress.com/section/technology/feed/"
+    NASA: "https://www.nasa.gov/news-release/feed/"

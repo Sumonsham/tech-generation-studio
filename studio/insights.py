@@ -169,7 +169,7 @@ def weighted_choice(rng, dim, options):
 def adjust_series(planned, rng=None):
     rng = rng or random.Random()
     d = learning().get("dims", {}).get("series", {})
-    ok = {k: v for k, v in d.items() if v["n"] >= 3 and k in cfg()["series"]}
+    ok = {k: v for k, v in d.items() if v["n"] >= 3 and cfg()["series"].get(k, {}).get("seeds")}
     if planned in ok and ok[planned]["mult"] < 0.75 and rng.random() < 0.6:
         best = max(ok, key=lambda k: ok[k]["mult"])
         if best != planned:
