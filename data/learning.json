@@ -1,144 +1,149 @@
 {
-  "updated": "2026-12-26T21:55Z",
-  "videos": 11,
+  "updated": "2026-12-27T06:20Z",
+  "videos": 12,
   "dims": {
     "series": {
       "tech": {
         "n": 1,
-        "mean": 1.505,
-        "mult": 1.368
+        "mean": 1.533,
+        "mult": 1.343
       },
       "cinema": {
         "n": 8,
-        "mean": 1.088,
-        "mult": 0.989
+        "mean": 1.096,
+        "mult": 0.96
       },
       "geography": {
         "n": 1,
-        "mean": 0.918,
-        "mult": 0.835
+        "mean": 0.946,
+        "mult": 0.829
       },
       "space": {
         "n": 1,
-        "mean": 0.918,
-        "mult": 0.835
+        "mean": 0.946,
+        "mult": 0.829
+      },
+      "money": {
+        "n": 1,
+        "mean": 1.292,
+        "mult": 1.132
       }
     },
     "palette": {
       "lime": {
         "n": 1,
-        "mean": 1.505,
-        "mult": 1.368
+        "mean": 1.533,
+        "mult": 1.343
       },
       "royal": {
-        "n": 1,
-        "mean": 1.32,
-        "mult": 1.2
+        "n": 2,
+        "mean": 1.409,
+        "mult": 1.235
       },
       "violet": {
         "n": 4,
-        "mean": 1.036,
-        "mult": 0.942
+        "mean": 1.05,
+        "mult": 0.92
       },
       "ruby": {
         "n": 3,
-        "mean": 1.02,
-        "mult": 0.927
+        "mean": 1.036,
+        "mult": 0.908
       },
       "solar": {
         "n": 1,
-        "mean": 0.918,
-        "mult": 0.835
+        "mean": 0.946,
+        "mult": 0.829
       },
       "emerald": {
         "n": 1,
-        "mean": 0.918,
-        "mult": 0.835
+        "mean": 0.946,
+        "mult": 0.829
       }
     },
     "motif": {
       "rings": {
         "n": 4,
-        "mean": 1.263,
-        "mult": 1.148
+        "mean": 1.277,
+        "mult": 1.119
       },
       "hex": {
-        "n": 1,
-        "mean": 1.32,
-        "mult": 1.2
+        "n": 2,
+        "mean": 1.409,
+        "mult": 1.235
       },
       "circuit": {
         "n": 3,
-        "mean": 0.847,
-        "mult": 0.769
+        "mean": 0.863,
+        "mult": 0.756
       },
       "grid": {
         "n": 2,
-        "mean": 1.046,
-        "mult": 0.951
+        "mean": 1.066,
+        "mult": 0.934
       },
       "dots": {
         "n": 1,
-        "mean": 1.049,
-        "mult": 0.953
+        "mean": 1.076,
+        "mult": 0.943
       }
     },
     "transition": {
       "zoom": {
         "n": 6,
-        "mean": 1.287,
-        "mult": 1.17
+        "mean": 1.297,
+        "mult": 1.136
       },
       "rise": {
-        "n": 4,
-        "mean": 0.942,
-        "mult": 0.857
+        "n": 5,
+        "mean": 1.047,
+        "mult": 0.918
       },
       "push": {
         "n": 1,
-        "mean": 0.918,
-        "mult": 0.835
+        "mean": 0.946,
+        "mult": 0.829
       }
     },
     "slot": {
       "morning": {
         "n": 6,
-        "mean": 1.115,
-        "mult": 1.014
+        "mean": 1.126,
+        "mult": 0.986
       },
       "evening": {
-        "n": 5,
-        "mean": 1.083,
-        "mult": 0.984
+        "n": 6,
+        "mean": 1.157,
+        "mult": 1.014
       }
     },
     "trending": {
       "no": {
         "n": 1,
-        "mean": 1.505,
-        "mult": 1.368
+        "mean": 1.533,
+        "mult": 1.343
       },
       "yes": {
-        "n": 10,
-        "mean": 0.999,
-        "mult": 0.908
+        "n": 11,
+        "mean": 1.051,
+        "mult": 0.921
       }
     },
     "length": {
       "medium": {
-        "n": 6,
-        "mean": 1.217,
-        "mult": 1.106
+        "n": 7,
+        "mean": 1.268,
+        "mult": 1.111
       },
       "short": {
         "n": 3,
-        "mean": 0.981,
-        "mult": 0.891
+        "mean": 0.997,
+        "mult": 0.874
       },
       "long": {
         "n": 2,
-        "mean": 1.016,
-        "mult": 0.923
+        "mean": 1.036,
+        "mult": 0.908
       }
     }
   },
@@ -152,7 +157,7 @@
     "आज जानिए कार्मेल-बाय-द-सी शहर का अनोखा भूगोल से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
     "आज जानिए अंतर्राष्ट्रीय अंतरिक्ष स्टेशन के अनोखे तथ्य से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।"
   ],
-  "avg_watch": 0.227,
+  "avg_watch": 0.291,
   "top": [
     {
       "topic": "QR code",
@@ -170,14 +175,14 @@
       "watch": 1.0
     },
     {
+      "topic": "National Payments Corporation of India",
+      "score": 1.59,
+      "watch": 1.0
+    },
+    {
       "topic": "Lance Henriksen",
       "score": 1.43,
       "watch": 0.3
-    },
-    {
-      "topic": "King (2026 film)",
-      "score": 0.95,
-      "watch": 0.07
     }
   ],
   "bottom": [

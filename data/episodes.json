@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -196,7 +196,7 @@
       "video_status": "ready",
       "length": 38.233
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -238,7 +238,7 @@
       "video_status": "ready",
       "length": 43.866
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-23T14:23+05:30",
@@ -280,7 +280,7 @@
       "video_status": "ready",
       "length": 51.091
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-24T01:02+05:30",
@@ -320,7 +320,7 @@
       "video_status": "ready",
       "length": 35.833
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-24T14:30+05:30",
@@ -360,7 +360,7 @@
       "video_status": "ready",
       "length": 33.7
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-25T00:49+05:30",
@@ -402,7 +402,7 @@
       "video_status": "ready",
       "length": 43.933
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-25T14:40+05:30",
@@ -444,7 +444,7 @@
       "video_status": "ready",
       "length": 44.39
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-26T00:49+05:30",
@@ -486,7 +486,7 @@
       "video_status": "ready",
       "length": 53.8
     },
-    "stats_at": "2026-12-27T03:24+05:30"
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-26T14:33+05:30",
@@ -517,7 +517,18 @@
       "list",
       "timeline"
     ],
-    "hook_style": "a little-known detail"
+    "hook_style": "a little-known detail",
+    "stats": {
+      "blue_reels_play_count": 1,
+      "fb_reels_total_plays": 1,
+      "post_video_avg_time_watched": 705,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 0,
+      "video_status": "ready",
+      "length": 47.866
+    },
+    "stats_at": "2026-12-27T11:49+05:30"
   },
   {
     "date": "2026-12-26T23:26+05:30",
@@ -549,5 +560,36 @@
       "reveal"
     ],
     "hook_style": "an 'imagine...' picture"
+  },
+  {
+    "date": "2026-12-27T12:05+05:30",
+    "topic": "Macaulay Culkin",
+    "url": "https://en.wikipedia.org/wiki/Macaulay_Culkin",
+    "series": "cinema",
+    "title": "मैकॉले कलकिन के जीवन और करियर के रोचक तथ्य",
+    "hook": "आज जानिए मैकॉले कलकिन के जीवन और करियर के रोचक तथ्य से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
+    "duration": 37.47,
+    "look": "royal/rings/zoom",
+    "mode": "draft",
+    "facebook_id": "1156095957052000",
+    "slot": "evening",
+    "slot_key": null,
+    "story_id": null,
+    "photo_id": null,
+    "trending": true,
+    "facts": [
+      "आज जानिए मैकॉले कलकिन के जीवन और करियर के रोचक तथ्य से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
+      "साल 2023 में इन्हें हॉलीवुड वॉक ऑफ फेम पर एक स्टार मिला था।",
+      "इनका जन्म अमेरिका के मैनहट्टन, न्यूयॉर्क शहर में 26 अगस्त 1980 को हुआ था।",
+      "इन्होंने साल 2018 में अपना कानूनी नाम बदलकर अनोखा कर लिया था।",
+      "इन्होंने 1990 में मुख्य भूमिका निभाई और 1995 में अभिनय से ब्रेक लिया।"
+    ],
+    "types": [
+      "stat",
+      "map",
+      "fact",
+      "timeline"
+    ],
+    "hook_style": "a link to something in the viewer's pocket or home"
   }
 ]
