@@ -76,7 +76,7 @@
       "video_status": "ready",
       "length": 48.533
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-21T14:37+05:30",
@@ -116,7 +116,7 @@
       "video_status": "ready",
       "length": 40.928
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-22T02:56+05:30",
@@ -156,7 +156,7 @@
       "video_status": "ready",
       "length": 41.766
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-22T14:38+05:30",
@@ -196,7 +196,7 @@
       "video_status": "ready",
       "length": 38.233
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-23T01:15+05:30",
@@ -238,7 +238,7 @@
       "video_status": "ready",
       "length": 43.866
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-23T14:23+05:30",
@@ -280,7 +280,7 @@
       "video_status": "ready",
       "length": 51.091
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-24T01:02+05:30",
@@ -320,7 +320,7 @@
       "video_status": "ready",
       "length": 35.833
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-24T14:30+05:30",
@@ -360,7 +360,7 @@
       "video_status": "ready",
       "length": 33.7
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-25T00:49+05:30",
@@ -402,7 +402,7 @@
       "video_status": "ready",
       "length": 43.933
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-25T14:40+05:30",
@@ -444,7 +444,7 @@
       "video_status": "ready",
       "length": 44.39
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-26T00:49+05:30",
@@ -486,7 +486,7 @@
       "video_status": "ready",
       "length": 53.8
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-26T14:33+05:30",
@@ -528,7 +528,7 @@
       "video_status": "ready",
       "length": 47.866
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-26T23:26+05:30",
@@ -570,7 +570,7 @@
       "video_status": "ready",
       "length": 54.231
     },
-    "stats_at": "2026-12-28T03:51+05:30"
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-27T12:05+05:30",
@@ -630,7 +630,18 @@
       "fact",
       "stat"
     ],
-    "hook_style": "a curious question"
+    "hook_style": "a curious question",
+    "stats": {
+      "blue_reels_play_count": 2,
+      "fb_reels_total_plays": 3,
+      "post_video_avg_time_watched": 32699,
+      "post_video_followers": 0,
+      "post_video_social_actions": 1,
+      "fb_reels_replay_count": 1,
+      "video_status": "ready",
+      "length": 32.1
+    },
+    "stats_at": "2026-12-28T15:12+05:30"
   },
   {
     "date": "2026-12-27T18:34+05:30",
@@ -689,5 +700,34 @@
       "compare"
     ],
     "hook_style": "a then-vs-now contrast"
+  },
+  {
+    "date": "2026-12-28T15:20+05:30",
+    "topic": "Cuba",
+    "url": "https://en.wikipedia.org/wiki/Cuba",
+    "series": "geography",
+    "title": "क्यूबा का अनोखा द्वीप भूगोल",
+    "hook": "क्या आप जानते हैं कि कैरेबियन देश क्यूबा में 4,195 द्वीप शामिल हैं?",
+    "duration": 34.7,
+    "look": "neon_cyan/hex/zoom",
+    "mode": "auto",
+    "facebook_id": "1659650701954555",
+    "slot": "evening",
+    "slot_key": "2026-12-28-evening",
+    "story_id": "1878939676565358",
+    "photo_id": "122153031057060388",
+    "trending": true,
+    "facts": [
+      "क्या आप जानते हैं कि कैरेबियन देश क्यूबा में 4,195 द्वीप शामिल हैं?",
+      "यह देश कैरेबियन सागर, मैक्सिको की खाड़ी और अटलांटिक महासागर के मिलन पर स्थित है।",
+      "क्षेत्रफल के हिसाब से कैरेबियन का सबसे बड़ा देश कौन सा है? जवाब है क्यूबा।",
+      "इंसान सबसे पहले लगभग 6,000 साल पहले क्यूबा में आकर बसे थे।"
+    ],
+    "types": [
+      "map",
+      "reveal",
+      "stat"
+    ],
+    "hook_style": "a surprising number"
   }
 ]
