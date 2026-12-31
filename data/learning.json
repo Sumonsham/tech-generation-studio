@@ -1,164 +1,164 @@
 {
-  "updated": "2026-12-30T23:40Z",
-  "videos": 19,
+  "updated": "2026-12-31T09:20Z",
+  "videos": 20,
   "dims": {
     "series": {
       "tech": {
         "n": 1,
-        "mean": 1.552,
-        "mult": 1.325
+        "mean": 1.532,
+        "mult": 1.343
       },
       "cinema": {
-        "n": 10,
-        "mean": 1.06,
-        "mult": 0.905
+        "n": 11,
+        "mean": 1.017,
+        "mult": 0.892
       },
       "geography": {
         "n": 3,
-        "mean": 1.088,
-        "mult": 0.929
+        "mean": 1.075,
+        "mult": 0.943
       },
       "space": {
         "n": 1,
-        "mean": 0.966,
-        "mult": 0.824
+        "mean": 0.945,
+        "mult": 0.829
       },
       "money": {
         "n": 1,
-        "mean": 1.515,
-        "mult": 1.293
+        "mean": 1.494,
+        "mult": 1.31
       },
       "history": {
         "n": 2,
-        "mean": 1.373,
-        "mult": 1.172
+        "mean": 1.358,
+        "mult": 1.191
       },
       "news": {
         "n": 1,
-        "mean": 0.966,
-        "mult": 0.824
+        "mean": 0.945,
+        "mult": 0.829
       }
     },
     "palette": {
       "lime": {
         "n": 2,
-        "mean": 1.447,
-        "mult": 1.236
+        "mean": 1.432,
+        "mult": 1.256
       },
       "royal": {
         "n": 2,
-        "mean": 1.576,
-        "mult": 1.346
+        "mean": 1.561,
+        "mult": 1.369
       },
       "violet": {
-        "n": 4,
-        "mean": 1.06,
-        "mult": 0.905
+        "n": 5,
+        "mean": 0.979,
+        "mult": 0.859
       },
       "ruby": {
         "n": 5,
-        "mean": 0.964,
-        "mult": 0.823
+        "mean": 0.955,
+        "mult": 0.837
       },
       "solar": {
         "n": 3,
-        "mean": 1.25,
-        "mult": 1.067
+        "mean": 1.238,
+        "mult": 1.085
       },
       "emerald": {
         "n": 2,
-        "mean": 0.863,
-        "mult": 0.737
+        "mean": 0.847,
+        "mult": 0.743
       },
       "neon_cyan": {
         "n": 1,
-        "mean": 1.251,
-        "mult": 1.068
+        "mean": 1.23,
+        "mult": 1.079
       }
     },
     "motif": {
       "rings": {
-        "n": 7,
-        "mean": 1.27,
-        "mult": 1.084
+        "n": 8,
+        "mean": 1.192,
+        "mult": 1.045
       },
       "hex": {
         "n": 4,
-        "mean": 1.477,
-        "mult": 1.261
+        "mean": 1.467,
+        "mult": 1.286
       },
       "circuit": {
         "n": 3,
-        "mean": 0.875,
-        "mult": 0.747
+        "mean": 0.863,
+        "mult": 0.756
       },
       "grid": {
         "n": 2,
-        "mean": 1.081,
-        "mult": 0.923
+        "mean": 1.066,
+        "mult": 0.935
       },
       "dots": {
         "n": 3,
-        "mean": 0.995,
-        "mult": 0.849
+        "mean": 0.983,
+        "mult": 0.862
       }
     },
     "transition": {
       "zoom": {
         "n": 9,
-        "mean": 1.284,
-        "mult": 1.096
+        "mean": 1.279,
+        "mult": 1.121
       },
       "rise": {
-        "n": 8,
-        "mean": 1.006,
-        "mult": 0.859
+        "n": 9,
+        "mean": 0.959,
+        "mult": 0.841
       },
       "push": {
         "n": 2,
-        "mean": 1.275,
-        "mult": 1.088
+        "mean": 1.259,
+        "mult": 1.104
       }
     },
     "slot": {
       "morning": {
         "n": 8,
-        "mean": 1.116,
-        "mult": 0.953
+        "mean": 1.11,
+        "mult": 0.973
       },
       "evening": {
-        "n": 11,
-        "mean": 1.214,
-        "mult": 1.036
+        "n": 12,
+        "mean": 1.162,
+        "mult": 1.019
       }
     },
     "trending": {
       "no": {
         "n": 1,
-        "mean": 1.552,
-        "mult": 1.325
+        "mean": 1.532,
+        "mult": 1.343
       },
       "yes": {
-        "n": 18,
-        "mean": 1.114,
+        "n": 19,
+        "mean": 1.085,
         "mult": 0.951
       }
     },
     "length": {
       "medium": {
         "n": 7,
-        "mean": 1.342,
-        "mult": 1.146
+        "mean": 1.335,
+        "mult": 1.171
       },
       "short": {
-        "n": 9,
-        "mean": 1.079,
-        "mult": 0.921
+        "n": 10,
+        "mean": 1.03,
+        "mult": 0.903
       },
       "long": {
         "n": 3,
-        "mean": 1.067,
-        "mult": 0.911
+        "mean": 1.055,
+        "mult": 0.925
       }
     }
   },
@@ -168,11 +168,11 @@
     "क्या आप जानते हैं बॉक्सिंग डे की शुरुआत कैसे हुई?"
   ],
   "weak_hooks": [
-    "आज जानिए अंतर्राष्ट्रीय अंतरिक्ष स्टेशन के अनोखे तथ्य से जुड़ी कुछ ऐसी बातें, जो बहुत कम लोग जानते हैं।",
     "पहले जिस फिल्म को रोक दिया गया, उसने बाद में 476.7 मिलियन डॉलर कमाए।",
-    "क्या आप जानते हैं कि एनवीडिया की शुरुआत सिर्फ 40,000 डॉलर से हुई थी?"
+    "क्या आप जानते हैं कि एनवीडिया की शुरुआत सिर्फ 40,000 डॉलर से हुई थी?",
+    "कल्पना कीजिए, एक ऐसी फिल्म जो रिलीज होते ही इतिहास रच दे!"
   ],
-  "avg_watch": 0.275,
+  "avg_watch": 0.261,
   "top": [
     {
       "topic": "QR code",
@@ -202,11 +202,6 @@
   ],
   "bottom": [
     {
-      "topic": "Clint Eastwood",
-      "score": 0.55,
-      "watch": 0.0
-    },
-    {
       "topic": "Carmel-by-the-Sea, California",
       "score": 0.55,
       "watch": 0.0
@@ -223,6 +218,11 @@
     },
     {
       "topic": "Singapore becomes first country to charge Megaspeed in Nvidia chip scandal",
+      "score": 0.55,
+      "watch": 0.0
+    },
+    {
+      "topic": "Spider-Man: Brand New Day",
       "score": 0.55,
       "watch": 0.0
     }
