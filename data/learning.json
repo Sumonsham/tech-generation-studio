@@ -1,164 +1,164 @@
 {
-  "updated": "2026-12-31T09:20Z",
-  "videos": 20,
+  "updated": "2026-12-31T20:14Z",
+  "videos": 21,
   "dims": {
     "series": {
       "tech": {
-        "n": 1,
-        "mean": 1.532,
-        "mult": 1.343
+        "n": 2,
+        "mean": 1.274,
+        "mult": 1.145
       },
       "cinema": {
         "n": 11,
-        "mean": 1.017,
-        "mult": 0.892
+        "mean": 1.012,
+        "mult": 0.91
       },
       "geography": {
         "n": 3,
-        "mean": 1.075,
-        "mult": 0.943
+        "mean": 1.064,
+        "mult": 0.956
       },
       "space": {
         "n": 1,
-        "mean": 0.945,
-        "mult": 0.829
+        "mean": 0.927,
+        "mult": 0.833
       },
       "money": {
         "n": 1,
-        "mean": 1.494,
-        "mult": 1.31
+        "mean": 1.476,
+        "mult": 1.327
       },
       "history": {
         "n": 2,
-        "mean": 1.358,
-        "mult": 1.191
+        "mean": 1.344,
+        "mult": 1.208
       },
       "news": {
         "n": 1,
-        "mean": 0.945,
-        "mult": 0.829
+        "mean": 0.927,
+        "mult": 0.833
       }
     },
     "palette": {
       "lime": {
         "n": 2,
-        "mean": 1.432,
-        "mult": 1.256
+        "mean": 1.418,
+        "mult": 1.274
       },
       "royal": {
         "n": 2,
-        "mean": 1.561,
-        "mult": 1.369
+        "mean": 1.547,
+        "mult": 1.39
       },
       "violet": {
-        "n": 5,
-        "mean": 0.979,
-        "mult": 0.859
+        "n": 6,
+        "mean": 0.919,
+        "mult": 0.826
       },
       "ruby": {
         "n": 5,
-        "mean": 0.955,
-        "mult": 0.837
+        "mean": 0.947,
+        "mult": 0.851
       },
       "solar": {
         "n": 3,
-        "mean": 1.238,
-        "mult": 1.085
+        "mean": 1.226,
+        "mult": 1.102
       },
       "emerald": {
         "n": 2,
-        "mean": 0.847,
-        "mult": 0.743
+        "mean": 0.834,
+        "mult": 0.749
       },
       "neon_cyan": {
         "n": 1,
-        "mean": 1.23,
-        "mult": 1.079
+        "mean": 1.211,
+        "mult": 1.089
       }
     },
     "motif": {
       "rings": {
         "n": 8,
-        "mean": 1.192,
-        "mult": 1.045
+        "mean": 1.186,
+        "mult": 1.066
       },
       "hex": {
         "n": 4,
-        "mean": 1.467,
-        "mult": 1.286
+        "mean": 1.458,
+        "mult": 1.31
       },
       "circuit": {
         "n": 3,
-        "mean": 0.863,
-        "mult": 0.756
+        "mean": 0.851,
+        "mult": 0.765
       },
       "grid": {
-        "n": 2,
-        "mean": 1.066,
-        "mult": 0.935
+        "n": 3,
+        "mean": 0.952,
+        "mult": 0.856
       },
       "dots": {
         "n": 3,
-        "mean": 0.983,
-        "mult": 0.862
+        "mean": 0.971,
+        "mult": 0.873
       }
     },
     "transition": {
       "zoom": {
-        "n": 9,
-        "mean": 1.279,
-        "mult": 1.121
+        "n": 10,
+        "mean": 1.214,
+        "mult": 1.091
       },
       "rise": {
         "n": 9,
-        "mean": 0.959,
-        "mult": 0.841
+        "mean": 0.954,
+        "mult": 0.857
       },
       "push": {
         "n": 2,
-        "mean": 1.259,
-        "mult": 1.104
+        "mean": 1.246,
+        "mult": 1.12
       }
     },
     "slot": {
       "morning": {
-        "n": 8,
-        "mean": 1.11,
-        "mult": 0.973
+        "n": 9,
+        "mean": 1.054,
+        "mult": 0.948
       },
       "evening": {
         "n": 12,
-        "mean": 1.162,
-        "mult": 1.019
+        "mean": 1.158,
+        "mult": 1.041
       }
     },
     "trending": {
       "no": {
         "n": 1,
-        "mean": 1.532,
-        "mult": 1.343
+        "mean": 1.513,
+        "mult": 1.36
       },
       "yes": {
-        "n": 19,
-        "mean": 1.085,
+        "n": 20,
+        "mean": 1.058,
         "mult": 0.951
       }
     },
     "length": {
       "medium": {
         "n": 7,
-        "mean": 1.335,
-        "mult": 1.171
+        "mean": 1.329,
+        "mult": 1.195
       },
       "short": {
-        "n": 10,
-        "mean": 1.03,
-        "mult": 0.903
+        "n": 11,
+        "mean": 0.989,
+        "mult": 0.889
       },
       "long": {
         "n": 3,
-        "mean": 1.055,
-        "mult": 0.925
+        "mean": 1.044,
+        "mult": 0.938
       }
     }
   },
@@ -168,11 +168,11 @@
     "क्या आप जानते हैं बॉक्सिंग डे की शुरुआत कैसे हुई?"
   ],
   "weak_hooks": [
-    "पहले जिस फिल्म को रोक दिया गया, उसने बाद में 476.7 मिलियन डॉलर कमाए।",
     "क्या आप जानते हैं कि एनवीडिया की शुरुआत सिर्फ 40,000 डॉलर से हुई थी?",
-    "कल्पना कीजिए, एक ऐसी फिल्म जो रिलीज होते ही इतिहास रच दे!"
+    "कल्पना कीजिए, एक ऐसी फिल्म जो रिलीज होते ही इतिहास रच दे!",
+    "जनवरी 2024 में यूट्यूब पर 2.7 अरब से ज्यादा एक्टिव यूजर थे।"
   ],
-  "avg_watch": 0.261,
+  "avg_watch": 0.249,
   "top": [
     {
       "topic": "QR code",
@@ -202,11 +202,6 @@
   ],
   "bottom": [
     {
-      "topic": "Carmel-by-the-Sea, California",
-      "score": 0.55,
-      "watch": 0.0
-    },
-    {
       "topic": "International Space Station",
       "score": 0.55,
       "watch": 0.0
@@ -223,6 +218,11 @@
     },
     {
       "topic": "Spider-Man: Brand New Day",
+      "score": 0.55,
+      "watch": 0.0
+    },
+    {
+      "topic": "YouTube",
       "score": 0.55,
       "watch": 0.0
     }
